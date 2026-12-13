@@ -81,7 +81,7 @@ terms. Foyer does not do this ([feasibility.md](feasibility.md#5-gaming-and-the-
 | Feature | Status | Notes |
 |---|---|---|
 | Opens from the gear; Back closes it | Untested on TV | |
-| Volume slider and mute | Sample | Local only. Reading the TV's volume is allowed on the reference TV but not used yet |
+| Volume slider and mute | Measured on TV | The TV's own volume and mute, read when Control Center opens and set as the slider moves |
 | Sound output, screen off | Sample | A message explains; both need the remote-control pairing |
 | LG picture settings | Sample | A message only. Foyer never changes picture, sound or Game Mode settings |
 | Inputs tile | Untested on TV | Opens the console's HDMI input, as in Play |
@@ -120,7 +120,7 @@ terms. Foyer does not do this ([feasibility.md](feasibility.md#5-gaming-and-the-
 | The example theme and the 30-second trial | Untested on TV | The example needs no file, so it should also work on a TV |
 | Theme import on the TV (phone to TV) | Planned | |
 | Recovery: a pending theme, or two starts within 60 s of a theme change, return to Premiere | Untested on TV | Tested in desktop Chrome |
-| Five presses of Back restore Premiere | Untested on TV | Works only while Foyer is in front |
+| Five presses of Back restore Premiere | Measured on TV | Works while Foyer is in front; also opens Control Center |
 | Custom grid layouts | Planned | The validator already checks them (bounds, overlaps, reachability); Foyer cannot draw them yet |
 | Almanac and Atelier | Planned | Not separate themes: their ideas go into Diwan, Today and an Ambient Art source |
 | Ed25519 signatures and a signed index with rollback, freeze and revocation checks | Experimental | Tools and tests in Node; the app does not verify signatures yet |
@@ -175,7 +175,7 @@ Platform calls from a Developer Mode web app on the reference TV:
 | `applicationManager/getAppLoadStatus` | Allowed: installed or not, without launching | Yes |
 | `applicationManager/listLaunchPoints`, `listApps`, `getForegroundAppInfo`, `getAppInfo`, `getAppStatus` | Refused | No |
 | `com.webos.service.eim/getAllInputStatus`, `getCurrentInput` | Allowed, with the owner's input names | Not yet |
-| `com.webos.audio/getVolume` | Allowed | Not yet |
+| `com.webos.audio/getVolume`, `setVolume`, `setMuted` | Allowed | Yes (Control Center) |
 | `tv.systemproperty/getSystemInfo`, `PalmSystem.deviceInfo` | Allowed | Not yet |
 | `systemservice/time/getSystemTime` | Allowed | No |
 | `tvpower/power/getPowerState`, `settingsservice/getSystemSettings` | Refused | No |
