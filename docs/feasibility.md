@@ -127,9 +127,9 @@ Not realistic now. Foyer is a prototype, and a Home-intercepting helper is very 
 2. **Developer Mode with the Foyer IPK alone.** Home stays LG's; Foyer is pinned in LG's app row or on a Quick Access key.
 3. **Home Helper**, only after step 2 passes.
 
-Step 2 uses a mechanism LG documents, leaves nothing resident and is removed from the app list. The helper adds a native process that grabs the remote and has a known standby failure on the closest model. The repository does not yet build an IPK or a JS service.
+Step 2 uses a mechanism LG documents, leaves nothing resident and is removed from the app list. The helper adds a native process that grabs the remote and has a known standby failure on the closest model.
 
-**Nothing will be installed on the reference TV (Developer Mode, Foyer or a helper) until the owner approves that step.**
+**Status, 13 December 2026:** step 2 is done; the repository builds the IPK ([install.md](install.md)). Step 3 waits until the standalone app has proved stable and the owner approves it separately.
 
 ## 5. Gaming and the PS5
 
