@@ -1,0 +1,51 @@
+name: Bug report
+description: Something in Foyer does not work as described.
+labels: [bug]
+body:
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where did it happen?
+      options:
+        - Browser preview (desktop)
+        - On an LG TV
+    validations:
+      required: true
+  - type: input
+    id: tv
+    attributes:
+      label: TV model and firmware (if on a TV)
+      placeholder: e.g. 55NANO80T6A, 33.31.75
+  - type: input
+    id: version
+    attributes:
+      label: Foyer version or commit
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options: [English, Arabic, Both]
+  - type: input
+    id: theme
+    attributes:
+      label: Theme
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Which keys did you press, in order?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what happened instead
+    validations:
+      required: true
+  - type: textarea
+    id: screens
+    attributes:
+      label: Screenshots
+      description: Only screenshots of the public demo pack, please; private artwork must not be posted.

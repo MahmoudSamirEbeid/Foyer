@@ -1,0 +1,28 @@
+# Credentials and private material never enter this repository.
+keys.env
+*.env
+.env*
+private/
+foyer-private/
+_raw/
+*.pem
+*.key
+*.p12
+*.pfx
+# IPKs can contain a private content pack
+*.ipk
+
+# Build and tooling output
+node_modules/
+dist/
+.cache/
+__pycache__/
+*.pyc
+test-results/
+screenshots/private/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

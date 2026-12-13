@@ -1,0 +1,99 @@
+{
+  "$schema": "../../../schema/foyer-theme-2.schema.json",
+  "format": "foyer-theme/2",
+  "id": "org.example.courtyard",
+  "version": "1.0.0",
+  "engine": "^0.3",
+  "name": {
+    "en": "Courtyard",
+    "ar": "الفناء"
+  },
+  "description": {
+    "en": "An example of a custom grid layout: clock and weather above, apps around a quiet centre.",
+    "ar": "مثال على تخطيط شبكي مخصص: الساعة والطقس في الأعلى والتطبيقات حول مركز هادئ."
+  },
+  "author": {
+    "name": "Example author"
+  },
+  "license": "CC0-1.0",
+  "preset": "grid",
+  "layout": {
+    "columns": 12,
+    "rows": 6,
+    "slots": [
+      {
+        "component": "clock",
+        "variant": "large",
+        "colStart": 1,
+        "colEnd": 5,
+        "rowStart": 1,
+        "rowEnd": 3
+      },
+      {
+        "component": "weather",
+        "colStart": 9,
+        "colEnd": 13,
+        "rowStart": 1,
+        "rowEnd": 2
+      },
+      {
+        "component": "hero",
+        "colStart": 1,
+        "colEnd": 9,
+        "rowStart": 3,
+        "rowEnd": 5
+      },
+      {
+        "component": "headlines",
+        "colStart": 9,
+        "colEnd": 13,
+        "rowStart": 2,
+        "rowEnd": 5
+      },
+      {
+        "component": "app-row",
+        "colStart": 1,
+        "colEnd": 13,
+        "rowStart": 5,
+        "rowEnd": 7
+      }
+    ]
+  },
+  "tokens": {
+    "color": {
+      "background": "#14110f",
+      "surface": "#211c18",
+      "ink": "#f2ece4",
+      "inkDim": "#f2ece4a8",
+      "accent": "#c9a36b"
+    },
+    "radius": {
+      "card": 10
+    },
+    "type": {
+      "display": "Markazi Text",
+      "body": "Readex Pro",
+      "arabic": "Markazi Text"
+    },
+    "glass": {
+      "material": "solid"
+    },
+    "motion": {
+      "profile": "gentle",
+      "focusScale": 1.04,
+      "durationMs": 220
+    },
+    "focus": {
+      "style": "frame-light"
+    }
+  },
+  "background": {
+    "source": "daypart-photos",
+    "scrim": "soft"
+  },
+  "ambient": {
+    "source": "same-as-background",
+    "clock": "center",
+    "idleMinutes": 15
+  }
+}

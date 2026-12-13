@@ -1,0 +1,37 @@
+/* Interface glyphs only; all artwork comes from the content pack. */
+export const sv = (p, f) => `<svg viewBox="0 0 24 24" ${f ? 'fill="currentColor"' : 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"'} aria-hidden="true">${p}</svg>`;
+export const I = {
+  moon: sv('<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>'),
+  sliders: sv('<path d="M4 7h9M18 7h2M4 17h4M13 17h7"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="10.5" cy="17" r="2.3"/>'),
+  brush: sv('<path d="M15 4l5 5-8.5 8.5H6.5v-5z"/><path d="M12 7l5 5M4 20h6"/>'),
+  play: sv('<path d="M7 4.8v14.4L19 12z"/>', 1), info: sv('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>'),
+  more: sv('<circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/>', 1),
+  grid: sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),
+  speaker: sv('<path d="M5 10v4h3l4 3V7L8 10z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a7.5 7.5 0 010 11"/>'),
+  mute: sv('<path d="M5 10v4h3l4 3V7L8 10z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'),
+  hdmi: sv('<path d="M3 8h18v5l-3 3H6l-3-3z"/><path d="M7 11h10"/>'), picture: sv('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8"/>'),
+  timer: sv('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 2M9.5 3h5"/>'), screen: sv('<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 9l6 4M15 9l-6 4"/>'),
+  home: sv('<path d="M4 11l8-6.5 8 6.5V20h-5.5v-5.5h-5V20H4z"/>'), out: sv('<path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5"/>'),
+  sun: sv('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>'),
+  cloud: sv('<path d="M7 18h10a4 4 0 00.5-8 6 6 0 00-11.4 1.5A3.3 3.3 0 007 18z"/>'), rain: sv('<path d="M7 15h10a4 4 0 00.5-8 6 6 0 00-11.4 1.5A3.3 3.3 0 007 15z"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"/>'),
+  check: sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>'), cross: sv('<path d="M6 6l12 12M18 6L6 18"/>'), warn: sv('<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.5h.01"/>'),
+  pad: sv('<path d="M7.5 8h9a4 4 0 014 4.5l-.6 3.8a2.4 2.4 0 01-4.2 1.1L14 15h-4l-1.7 2.4a2.4 2.4 0 01-4.2-1.1l-.6-3.8A4 4 0 017.5 8z"/><path d="M8 11v3M6.5 12.5h3M15.5 11.5h.01M17.5 13.5h.01"/>'),
+  img: sv('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 8"/>'), cal: sv('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+  person: sv('<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20a7.5 7.5 0 0115 0"/>'), up: sv('<path d="M12 19V5M6 11l6-6 6 6"/>'), down: sv('<path d="M12 5v14M6 13l6 6 6-6"/>'),
+  /* added with Today and Settings */
+  nowx: sv('<path d="M7 18h10a4 4 0 00.5-8 6 6 0 00-11.4 1.6A3.3 3.3 0 007 18z"/><path d="M4 4l16 16"/>'),
+  news: sv('<rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/>'),
+  ball: sv('<circle cx="12" cy="12" r="8"/><path d="M12 7.5l3.4 2.5-1.3 4h-4.2l-1.3-4z"/><path d="M12 4v3.5M19.6 9.5l-4.2.5M16.7 18.5l-2.6-4.5M7.3 18.5l2.6-4.5M4.4 9.5l4.2.5"/>'),
+  globe: sv('<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 3.6 5.3 3.6 8.5s-1 6.1-3.6 8.5c-2.6-2.4-3.6-5.3-3.6-8.5s1-6.1 3.6-8.5z"/>'),
+  apps: sv('<rect x="4" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.6"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.6"/><path d="M16.75 13.5v6.5M13.5 16.75H20"/>'),
+  save: sv('<path d="M12 4v10M7.5 9.5L12 14l4.5-4.5"/><path d="M5 16v3h14v-3"/>'),
+  heart: sv('<path d="M12 19.5s-7.5-4.4-7.5-10A4.2 4.2 0 0112 7a4.2 4.2 0 017.5 2.5c0 5.6-7.5 10-7.5 10z"/>'),
+  gear: sv('<circle cx="12" cy="12" r="3"/><path d="M12 3.5v2.3M12 18.2v2.3M20.5 12h-2.3M5.8 12H3.5M18 6l-1.6 1.6M7.6 16.4L6 18M18 18l-1.6-1.6M7.6 7.6L6 6"/>'),
+  note: sv('<path d="M9 17.5V6l10-2v11.5"/><circle cx="6.8" cy="17.5" r="2.2"/><circle cx="16.8" cy="15.5" r="2.2"/>'),
+  frame: sv('<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>'),
+  drag: sv('<path d="M12 4v16M8 7.5L12 4l4 3.5M8 16.5l4 3.5 4-3.5"/>'),
+  edit: sv('<path d="M5 19h3.5L19 8.5 15.5 5 5 15.5z"/><path d="M13.5 7l3.5 3.5"/>'),
+  eye: sv('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+  eyeoff: sv('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 4l16 16"/>'),
+  file: sv('<path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 13h6M9 16.5h6"/>')
+};

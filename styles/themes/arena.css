@@ -1,0 +1,19 @@
+/* ARENA: game center. Its layout, shared with every theme's Games screen, is in ../screens.css. */
+[data-theme=arena] { --f-ui: 'Saira', 'Alexandria', sans-serif; --f-disp: 'Saira', 'Alexandria', sans-serif; --ink: #fff; --dim: rgba(255,255,255,.7); }
+[data-theme=arena] #bg { background: #05070c; }
+[data-theme=arena] #bg .bgl { animation: none; inset: 0; }
+[data-theme=arena] #bg .scrim { background: linear-gradient(90deg, rgba(5,7,12,.88) 0%, rgba(5,7,12,.55) 34%, rgba(5,7,12,0) 64%), linear-gradient(0deg, rgba(5,7,12,.92) 0%, rgba(5,7,12,.3) 34%, rgba(5,7,12,0) 50%), linear-gradient(180deg, rgba(5,7,12,.7), rgba(5,7,12,0) 30%); }
+[data-theme=arena][dir=rtl] #bg .scrim { background: linear-gradient(270deg, rgba(5,7,12,.88) 0%, rgba(5,7,12,.55) 34%, rgba(5,7,12,0) 64%), linear-gradient(0deg, rgba(5,7,12,.92) 0%, rgba(5,7,12,.3) 34%, rgba(5,7,12,0) 50%), linear-gradient(180deg, rgba(5,7,12,.7), rgba(5,7,12,0) 30%); }
+[data-theme=arena] .top { top: 36px; }
+[data-theme=arena] .tabs { margin-inline: 0 auto; order: -1; gap: 2px; }
+[data-theme=arena] .tab { font-size: calc(30px * var(--ks)); font-weight: 600; font-stretch: 88%; padding: 0 22px; }
+[data-theme=arena] .tab.cur { color: #fff; }
+[data-theme=arena] .tab.cur::after { width: 28px; height: 3px; margin-left: -14px; border-radius: 2px; bottom: 2px; }
+[data-theme=arena] .clockbox { order: 3; } [data-theme=arena] .clk { font-size: calc(32px * var(--ks)); font-weight: 500; } [data-theme=arena] .dt { display: none; }
+[data-theme=arena] .glogo { max-width: 600px; max-height: 230px; }
+[data-theme=arena] .btn { border-radius: 14px; font-weight: 600; font-size: calc(26px * var(--ks)); height: 76px; }
+[data-theme=arena] .btn.pri { background: rgba(255,255,255,.2); color: #fff; min-width: 250px; justify-content: center; }
+[data-theme=arena] .btn.on { background: #fff; color: #000; transform: scale(1.06); box-shadow: 0 0 0 4px rgba(0,0,0,.3), 0 0 32px rgba(255,255,255,.45); }
+[data-theme=arena] .btn.round { width: 76px; border-radius: 50%; }
+
+[data-theme=arena] .amb-clk { font-weight: 500; font-stretch: 85%; }

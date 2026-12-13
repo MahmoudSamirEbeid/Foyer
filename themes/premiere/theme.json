@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/foyer-theme-2.schema.json",
+  "format": "foyer-theme/2",
+  "id": "foyer.premiere",
+  "version": "0.3.0",
+  "engine": "^0.3",
+  "author": {
+    "name": "Foyer contributors",
+    "url": "https://github.com/MahmoudSamirEbeid/Foyer"
+  },
+  "license": "Apache-2.0",
+  "preset": "premiere",
+  "name": {
+    "en": "Premiere",
+    "ar": "العرض الأول"
+  },
+  "description": {
+    "en": "The screening room. Your next film fills the wall; everything else waits below it.",
+    "ar": "قاعة العرض: العمل التالي يملأ الشاشة وكل ما عداه ينتظر أسفله."
+  },
+  "tokens": {
+    "color": {
+      "background": "#000000",
+      "ink": "#f6f1e7",
+      "inkDim": "#f6f1e7a3",
+      "accent": "#e8c27a"
+    },
+    "radius": {
+      "card": 14,
+      "pill": 999
+    },
+    "type": {
+      "display": "Bodoni Moda",
+      "body": "Readex Pro",
+      "arabic": "Amiri",
+      "scale": 1
+    },
+    "glass": {
+      "material": "baked",
+      "veil": 0.4,
+      "rim": true
+    },
+    "motion": {
+      "profile": "full",
+      "focusScale": 1.08,
+      "durationMs": 200
+    },
+    "focus": {
+      "style": "lift-sheen"
+    }
+  },
+  "background": {
+    "source": "focused-artwork",
+    "scrim": "cinematic",
+    "kenBurns": true
+  },
+  "ambient": {
+    "source": "featured-titles",
+    "clock": "start-bottom",
+    "idleMinutes": 10
+  }
+}

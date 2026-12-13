@@ -1,0 +1,25 @@
+/* PREMIERE: the screening room. The cinema layout every theme uses is in ../screens.css. */
+[data-theme=premiere] { --f-disp: 'Bodoni Moda', 'Amiri', serif; --ink: #f6f1e7; --dim: rgba(246,241,231,.64); }
+[data-theme=premiere] #bg .scrim { background: linear-gradient(90deg, rgba(0,0,0,.86) 0%, rgba(0,0,0,.55) 32%, rgba(0,0,0,0) 62%), linear-gradient(0deg, rgba(0,0,0,.94) 0%, rgba(0,0,0,.5) 30%, rgba(0,0,0,0) 52%), linear-gradient(180deg, rgba(0,0,0,.7), transparent 22%); }
+[data-theme=premiere][dir=rtl] #bg .scrim { background: linear-gradient(270deg, rgba(0,0,0,.86) 0%, rgba(0,0,0,.55) 32%, rgba(0,0,0,0) 62%), linear-gradient(0deg, rgba(0,0,0,.94) 0%, rgba(0,0,0,.5) 30%, rgba(0,0,0,0) 52%), linear-gradient(180deg, rgba(0,0,0,.7), transparent 22%); }
+[data-theme=premiere] .clk { font-family: var(--f-disp); font-style: italic; font-size: calc(48px * var(--ks)); font-weight: 500; }
+[data-theme=premiere] .tab.cur { color: var(--ink); }
+[data-theme=premiere] .kicker { font-family: var(--f-disp); font-style: italic; font-size: var(--t-m); color: var(--acc); }
+[data-theme=premiere] .txtlogo { font-style: italic; }
+.pm .hero { inset-inline-start: 96px; top: 196px; width: 960px; }
+.pm .vs { padding-top: 700px; }
+.pm .hero .glogo { max-height: 170px; }
+/* focus: the card lifts, a light passes over it once */
+[data-theme=premiere] .card { overflow: hidden; }
+[data-theme=premiere] .card .cap { display: none; }
+[data-theme=premiere] .card.on { transform: translateY(-8px) scale(1.08); box-shadow: 0 0 0 3px var(--ink), 0 30px 60px rgba(0,0,0,.6); z-index: 2; }
+[data-theme=premiere] .card::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(105deg, transparent 30%, rgba(255,255,255,.34) 48%, rgba(255,255,255,0) 66%); transform: translateX(-110%); }
+[data-motion=full][data-theme=premiere] .card.on::after { animation: sheen .95s .32s var(--e) both; }
+@keyframes sheen { 0% { opacity: 1; transform: translateX(-110%); } 100% { opacity: 1; transform: translateX(110%); } }
+[data-theme=premiere] .row.hot + .rowh, [data-theme=premiere] .rowh { transition: color .2s; }
+[data-theme=premiere] .pm .row:not(.hot) .card { opacity: .82; }
+[data-theme=premiere] .card.app { overflow: visible; }
+[data-theme=premiere] .card.app.on { box-shadow: 0 0 0 4px var(--ink), 0 30px 60px rgba(0,0,0,.6); }
+[data-theme=premiere] .btn.pri:not(.on) { background: var(--ink); }
+
+[data-theme=premiere] .amb-clk { font-family: 'Bodoni Moda', 'Amiri', serif; font-style: italic; font-weight: 400; }

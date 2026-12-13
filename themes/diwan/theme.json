@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/foyer-theme-2.schema.json",
+  "format": "foyer-theme/2",
+  "id": "foyer.diwan",
+  "version": "0.3.0",
+  "engine": "^0.3",
+  "author": {
+    "name": "Foyer contributors",
+    "url": "https://github.com/MahmoudSamirEbeid/Foyer"
+  },
+  "license": "Apache-2.0",
+  "preset": "diwan",
+  "name": {
+    "en": "Diwan",
+    "ar": "الديوان"
+  },
+  "description": {
+    "en": "Arabic first. A framed, quiet room: the time, the Hijri date, the next prayer, your apps as a written list.",
+    "ar": "العربية أولًا. مجلس هادئ مؤطر: الوقت والتاريخ الهجري والصلاة القادمة وتطبيقاتك قائمةً مكتوبة."
+  },
+  "tokens": {
+    "color": {
+      "background": "#0d1326",
+      "ink": "#f3ead6",
+      "inkDim": "#efe3c8a8",
+      "accent": "#d6b06a"
+    },
+    "radius": {
+      "card": 6,
+      "pill": 999
+    },
+    "type": {
+      "display": "Amiri",
+      "body": "Readex Pro",
+      "arabic": "Amiri",
+      "scale": 1.1
+    },
+    "glass": {
+      "material": "solid",
+      "veil": 0.55,
+      "rim": false
+    },
+    "motion": {
+      "profile": "gentle",
+      "focusScale": 1,
+      "durationMs": 260
+    },
+    "focus": {
+      "style": "underline"
+    }
+  },
+  "background": {
+    "source": "daypart-photos",
+    "scrim": "soft",
+    "kenBurns": false
+  },
+  "ambient": {
+    "source": "daypart-photos",
+    "clock": "start-bottom",
+    "idleMinutes": 10
+  }
+}

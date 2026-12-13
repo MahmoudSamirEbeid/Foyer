@@ -1,0 +1,51 @@
+{
+  "format": "foyer-catalogue/1",
+  "name": "My Foyer",
+  "country": "EG",
+  "titles": [
+    {"kind": "movie", "tmdb": 693134},
+    {"kind": "movie", "tmdb": 157336},
+    {"kind": "tv", "tmdb": 95396}
+  ],
+  "games": [
+    {"key": "astrobot", "name": "Astro Bot"},
+    {"key": "tsushima", "name": "Ghost of Tsushima", "steam": true, "sgdb": false}
+  ],
+  "apps": [
+    {"id": "netflix", "n": ["Netflix", "نتفليكس"], "icon": "netflix", "prov": "Netflix", "cap": "launch",
+     "itunes": {"term": "Netflix", "country": "eg", "seller": "Netflix"}},
+    {"id": "youtube", "n": ["YouTube", "يوتيوب"], "icon": "youtube", "cap": "launch",
+     "itunes": {"term": "YouTube", "country": "eg", "seller": "Google"}},
+    {"id": "shahid", "n": ["Shahid", "شاهد"], "icon": "shahid", "prov": "Shahid VIP", "cap": "launch",
+     "itunes": {"term": "Shahid", "country": "eg", "seller": "MBC"}},
+    {"id": "spotify", "n": ["Spotify", "سبوتيفاي"], "icon": "spotify", "cap": "launch",
+     "itunes": {"term": "Spotify", "country": "eg", "seller": "Spotify"}}
+  ],
+  "photos": [
+    {"key": "luxor", "commons": "Luxor,_Egypt,_Sunset_on_Nile_River.jpg", "focus": [0.5, 0.55],
+     "title": {"en": "Sunset on the Nile, Luxor", "ar": "الغروب على النيل، الأقصر"}}
+  ],
+  "art": [
+    {"key": "fromentin-nile", "museum": "aic", "id": 57191, "title": {"en": "On the Nile", "ar": "على النيل"}}
+  ],
+  "feeds": {
+    "headlines": [{"feed": "bbc-en", "limit": 6}, {"feed": "bbc-ar", "limit": 6}],
+    "gamingNews": [{"feed": "psblog", "limit": 8}, {"feed": "psplus", "limit": 4}]
+  },
+  "curation": {
+    "featured": ["movie-693134", "tv-95396", "movie-157336"],
+    "rows": [{"id": "films", "n": ["Films", "أفلام"], "items": ["movie-693134", "movie-157336"]},
+             {"id": "series", "n": ["Series", "مسلسلات"], "items": ["tv-95396"]}],
+    "games": ["astrobot", "tsushima"],
+    "library": ["astrobot", "tsushima"],
+    "photosByDaypart": {"dawn": ["luxor"], "day": ["luxor"], "dusk": ["luxor"], "night": []},
+    "provIcons": {"Netflix": "netflix", "Shahid VIP": "shahid"}
+  },
+  "samples": {
+    "gameStats": {"astrobot": {"progress": 72, "trophies": {"bronze": 31, "silver": 8, "gold": 3, "platinum": 0},
+                               "minutesPlayed": 1340, "lastPlayed": "2026-12-10", "friends": ["Sandpiper_77"]}},
+    "agenda": [{"start": "20:00", "end": "22:00", "title": {"en": "Family film night", "ar": "سهرة فيلم مع العائلة"},
+                "where": {"en": "Home", "ar": "البيت"}}],
+    "sports": []
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "foyer",
+  "version": "0.3.0-alpha.0",
+  "private": true,
+  "description": "A premium, customizable, next-generation smart TV launcher and theme ecosystem for LG webOS.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "python tools/serve.py 8770",
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/unit/*.test.mjs",
+    "test:e2e": "node --test tests/e2e/*.e2e.mjs",
+    "validate:themes": "node tools/validate-theme.mjs themes examples/themes",
+    "check:secrets": "node tools/check-public-tree.mjs",
+    "check": "npm run test && npm run validate:themes && npm run check:secrets",
+    "check:history": "node tools/check-public-tree.mjs --history",
+    "serve": "python tools/serve.py 8771",
+    "capture": "node tools/capture.mjs",
+    "pack:legacy": "node tools/pack-from-legacy.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0",
+    "esbuild": "0.28.2"
+  }
+}

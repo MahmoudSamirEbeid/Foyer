@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/MahmoudSamirEbeid/Foyer/schema/foyer-theme-2.schema.json",
+  "title": "Foyer theme package (foyer-theme/2)",
+  "description": "A Foyer theme is data only: no scripts, no author CSS, no remote references. Colours, sizes and motion are typed tokens that Foyer turns into CSS itself. Layout is either a built-in preset or a grid of named slots filled from a closed list of components.",
+  "type": "object",
+  "required": ["format", "id", "version", "engine", "name", "license", "author", "preset", "tokens"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "foyer-theme/2" },
+    "id": {
+      "description": "Reverse-domain identifier, lower case. Built-in themes use foyer.<name>.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(\\.[a-z0-9][a-z0-9-]*)+$",
+      "maxLength": 80
+    },
+    "version": { "$ref": "#/$defs/semver" },
+    "engine": {
+      "description": "Range of Foyer versions this package was written for, as a caret or comparison range, for example \"^0.3\" or \">=0.3 <1\".",
+      "type": "string",
+      "pattern": "^(\\^\\d+\\.\\d+(\\.\\d+)?|>=\\d+\\.\\d+(\\.\\d+)?( <\\d+(\\.\\d+){0,2})?)$"
+    },
+    "name": { "$ref": "#/$defs/bilingual" },
+    "description": { "$ref": "#/$defs/bilingual" },
+    "author": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "#/$defs/plainText" },
+        "url": { "$ref": "#/$defs/httpsUrl" }
+      },
+      "unevaluatedProperties": false
+    },
+    "license": { "$ref": "#/$defs/spdx" },
+    "preset": {
+      "description": "Built-in layout and interaction grammar the theme starts from.",
+      "enum": ["premiere", "arena", "mirage", "diwan", "almanac", "atelier", "grid"]
+    },
+    "layout": { "$ref": "#/$defs/layout" },
+    "tokens": { "$ref": "#/$defs/tokens" },
+    "background": {
+      "type": "object",
+      "required": ["source"],
+      "properties": {
+        "source": { "enum": ["focused-artwork", "daypart-photos", "fixed", "collection", "solid"] },
+        "images": { "type": "array", "items": { "$ref": "#/$defs/assetRef" }, "maxItems": 24 },
+        "scrim": { "enum": ["cinematic", "soft", "none"] },
+        "kenBurns": { "type": "boolean" }
+      },
+      "unevaluatedProperties": false
+    },
+    "ambient": {
+      "type": "object",
+      "properties": {
+        "source": { "enum": ["same-as-background", "featured-titles", "game-heroes", "daypart-photos", "collection"] },
+        "images": { "type": "array", "items": { "$ref": "#/$defs/assetRef" }, "maxItems": 48 },
+        "clock": { "enum": ["start-bottom", "start-top", "center", "glass-card", "none"] },
+        "idleMinutes": { "type": "integer", "minimum": 1, "maximum": 60 }
+      },
+      "unevaluatedProperties": false
+    },
+    "fonts": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": ["family", "asset", "scripts"],
+        "properties": {
+          "family": { "type": "string", "pattern": "^[A-Za-z0-9 ]{2,40}$" },
+          "asset": { "$ref": "#/$defs/assetRef" },
+          "weight": { "type": "string", "pattern": "^\\d{3}( \\d{3})?$" },
+          "scripts": { "type": "array", "minItems": 1, "items": { "enum": ["latin", "arabic"] }, "uniqueItems": true }
+        },
+        "unevaluatedProperties": false
+      }
+    },
+    "assets": {
+      "type": "array",
+      "maxItems": 64,
+      "items": { "$ref": "#/$defs/asset" }
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "decodedImagesMB": { "type": "number", "minimum": 1, "maximum": 100 }
+      },
+      "unevaluatedProperties": false
+    }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "semver": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z.-]+)?$"
+    },
+    "plainText": {
+      "description": "Text shown on screen. Angle brackets, backslashes and URL schemes are rejected by the validator as well.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^<>\\\\{}]*$"
+    },
+    "bilingual": {
+      "type": "object",
+      "required": ["en", "ar"],
+      "properties": {
+        "en": { "$ref": "#/$defs/plainText" },
+        "ar": { "$ref": "#/$defs/plainText" }
+      },
+      "unevaluatedProperties": false
+    },
+    "httpsUrl": {
+      "description": "Only used for attribution links shown as text; Foyer never fetches it.",
+      "type": "string",
+      "pattern": "^https://[^\\s<>\"']{3,300}$"
+    },
+    "spdx": {
+      "description": "SPDX licence expression built from the allowed identifiers.",
+      "type": "string",
+      "pattern": "^(CC0-1\\.0|CC-BY-4\\.0|CC-BY-SA-4\\.0|CC-BY-3\\.0|CC-BY-2\\.0|CC-BY-NC-4\\.0|CC-BY-NC-SA-4\\.0|CC-BY-ND-4\\.0|MIT|Apache-2\\.0|OFL-1\\.1|LicenseRef-PublicDomain|LicenseRef-Private)( (AND|OR) (CC0-1\\.0|CC-BY-4\\.0|CC-BY-SA-4\\.0|CC-BY-3\\.0|CC-BY-2\\.0|CC-BY-NC-4\\.0|CC-BY-NC-SA-4\\.0|CC-BY-ND-4\\.0|MIT|Apache-2\\.0|OFL-1\\.1|LicenseRef-PublicDomain|LicenseRef-Private))*$"
+    },
+    "color": {
+      "description": "Hex colour only. No functions, no keywords, no url().",
+      "type": "string",
+      "pattern": "^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
+    },
+    "assetRef": {
+      "description": "Reference to an entry in assets by its id.",
+      "type": "string",
+      "pattern": "^asset:[a-z0-9][a-z0-9-]{1,47}$"
+    },
+    "asset": {
+      "type": "object",
+      "required": ["id", "file", "sha256", "type", "license", "attribution"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,47}$" },
+        "file": {
+          "description": "Path inside the package. Only the assets/ folder, only these extensions.",
+          "type": "string",
+          "pattern": "^assets/[a-z0-9][a-z0-9._-]{0,80}\\.(jpg|jpeg|png|webp|woff2)$"
+        },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "type": { "enum": ["image/jpeg", "image/png", "image/webp", "font/woff2"] },
+        "width": { "type": "integer", "minimum": 16, "maximum": 3840 },
+        "height": { "type": "integer", "minimum": 16, "maximum": 2160 },
+        "license": { "$ref": "#/$defs/spdx" },
+        "attribution": { "$ref": "#/$defs/plainText" },
+        "source": { "$ref": "#/$defs/httpsUrl" }
+      },
+      "unevaluatedProperties": false
+    },
+    "tokens": {
+      "type": "object",
+      "required": ["color"],
+      "properties": {
+        "color": {
+          "type": "object",
+          "required": ["background", "ink", "accent"],
+          "properties": {
+            "background": { "$ref": "#/$defs/color" },
+            "surface": { "$ref": "#/$defs/color" },
+            "ink": { "$ref": "#/$defs/color" },
+            "inkDim": { "$ref": "#/$defs/color" },
+            "accent": { "$ref": "#/$defs/color" },
+            "focus": { "$ref": "#/$defs/color" }
+          },
+          "unevaluatedProperties": false
+        },
+        "radius": {
+          "type": "object",
+          "properties": {
+            "card": { "type": "integer", "minimum": 0, "maximum": 48 },
+            "pill": { "type": "integer", "minimum": 0, "maximum": 999 }
+          },
+          "unevaluatedProperties": false
+        },
+        "type": {
+          "type": "object",
+          "properties": {
+            "display": { "$ref": "#/$defs/fontChoice" },
+            "body": { "$ref": "#/$defs/fontChoice" },
+            "arabic": { "$ref": "#/$defs/fontChoice" },
+            "scale": { "type": "number", "minimum": 0.9, "maximum": 1.3 }
+          },
+          "unevaluatedProperties": false
+        },
+        "glass": {
+          "type": "object",
+          "properties": {
+            "material": { "enum": ["baked", "solid", "live"] },
+            "veil": { "type": "number", "minimum": 0, "maximum": 0.9 },
+            "rim": { "type": "boolean" }
+          },
+          "unevaluatedProperties": false
+        },
+        "motion": {
+          "type": "object",
+          "properties": {
+            "profile": { "enum": ["full", "gentle", "off"] },
+            "focusScale": { "type": "number", "minimum": 1, "maximum": 1.15 },
+            "durationMs": { "type": "integer", "minimum": 80, "maximum": 400 }
+          },
+          "unevaluatedProperties": false
+        },
+        "focus": {
+          "type": "object",
+          "properties": {
+            "style": { "enum": ["lift-sheen", "ring-expand", "magnify-puck", "underline", "frame-light", "invert", "outline"] }
+          },
+          "unevaluatedProperties": false
+        }
+      },
+      "unevaluatedProperties": false
+    },
+    "fontChoice": {
+      "description": "A font bundled with Foyer, or asset:<id> for a font shipped in this package.",
+      "anyOf": [
+        { "enum": ["Readex Pro", "Bodoni Moda", "Amiri", "Saira", "Aref Ruqaa", "Alexandria", "Markazi Text", "Newsreader", "system"] },
+        { "$ref": "#/$defs/assetRef" }
+      ]
+    },
+    "layout": {
+      "description": "Optional grid of slots. Start and end are logical, so the grid mirrors in Arabic without any extra rules.",
+      "type": "object",
+      "required": ["columns", "rows", "slots"],
+      "properties": {
+        "columns": { "type": "integer", "minimum": 1, "maximum": 12 },
+        "rows": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "slots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 16,
+          "items": {
+            "type": "object",
+            "required": ["component", "colStart", "colEnd", "rowStart", "rowEnd"],
+            "properties": {
+              "component": {
+                "enum": ["clock", "hero", "app-row", "app-grid", "dock", "app-list", "input-row", "weather", "prayer", "now-playing", "headlines", "calendar", "spacer"]
+              },
+              "variant": { "type": "string", "pattern": "^[a-z][a-z-]{1,24}$" },
+              "colStart": { "type": "integer", "minimum": 1, "maximum": 13 },
+              "colEnd": { "type": "integer", "minimum": 2, "maximum": 13 },
+              "rowStart": { "type": "integer", "minimum": 1, "maximum": 9 },
+              "rowEnd": { "type": "integer", "minimum": 2, "maximum": 9 }
+            },
+            "unevaluatedProperties": false
+          }
+        }
+      },
+      "unevaluatedProperties": false
+    }
+  }
+}

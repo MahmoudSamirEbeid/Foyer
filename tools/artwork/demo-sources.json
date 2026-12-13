@@ -1,0 +1,358 @@
+{
+  "format": "foyer-demo-sources/1",
+  "about": "Everything in demo/ is built from this file by build_demo.py: where each original lives, its licence and credit, and how it is cropped. Texts (synopses, descriptions, Arabic titles, sample data) are Foyer's own, CC BY 4.0. 'focus' is [x, y] in 0..1, like CSS object-position. 'crop' is [left, top, right, bottom] in 0..1 of the original, applied before anything else. Film logos are never used: titles are set in Foyer's type.",
+  "studio": {
+    "credit": "Blender Studio",
+    "frames": "Frames selection from the film's Blender Studio gallery (free asset, no login)"
+  },
+  "titles": [
+    {
+      "key": "singularity", "kind": "movie", "year": "2026", "runtime": null,
+      "title": {"en": "Singularity", "ar": "التفرّد"},
+      "genres": ["Animation", "Science Fiction", "Family"],
+      "overview": {
+        "en": "A cosmic event swallows the frozen home of a small space creature. Adrift, he looks for shelter among glowing strangers, watched over by something vast.",
+        "ar": "حدثٌ كونيّ يبتلع البيت المتجمّد لمخلوقٍ فضائيٍّ صغير، فيهيم باحثًا عن مأوى بين كائناتٍ مضيئة غريبة، تحت عين كيانٍ هائل يراقب كل شيء."
+      },
+      "licence": "CC-BY-4.0", "author": "Blender Foundation", "institution": "Blender Studio",
+      "notice": "(CC) Blender Foundation | studio.blender.org",
+      "page": "https://studio.blender.org/projects/singularity/",
+      "images": {
+        "backdrop": {"from": "blender", "asset": 8657, "project": "singularity", "member": "020_0060-000160.jpg", "focus": [0.8, 0.5]},
+        "still": {"from": "blender", "asset": 8657, "project": "singularity", "member": "080_0050-000131.jpg", "focus": [0.5, 0.5]},
+        "still2": {"from": "blender", "asset": 8657, "project": "singularity", "member": "100_0040-000343.jpg", "focus": [0.5, 0.5]},
+        "poster": {"from": "blender", "asset": 8657, "project": "singularity", "member": "020_0060-000160.jpg", "focus": [0.78, 0.5], "note": "no openly licensed poster: a portrait crop of a frame"}
+      }
+    },
+    {
+      "key": "sprite-fright", "kind": "movie", "year": "2021", "runtime": 10,
+      "title": {"en": "Sprite Fright", "ar": "رعب العفاريت"},
+      "genres": ["Animation", "Comedy", "Horror"],
+      "overview": {
+        "en": "A rowdy group of teenagers on a woodland trip stumbles on a colony of gentle mushroom folk. Their bad manners wake something the forest would rather keep hidden.",
+        "ar": "مراهقون صاخبون في رحلة إلى الغابة يصادفون مستعمرةً من كائنات الفطر الوديعة، لكن سوء سلوكهم يوقظ ما كانت الغابة تفضّل أن تُخفيه."
+      },
+      "licence": "CC-BY-4.0", "author": "Blender Foundation", "institution": "Blender Studio",
+      "notice": "(CC) Blender Foundation | studio.blender.org",
+      "page": "https://studio.blender.org/projects/sprite-fright/",
+      "images": {
+        "backdrop": {"from": "blender", "asset": 5940, "project": "sprite-fright", "member": "frames/sprite_fright-04.png", "focus": [0.5, 0.5]},
+        "still": {"from": "blender", "asset": 5940, "project": "sprite-fright", "member": "frames/sprite_fright-01.png", "focus": [0.5, 0.5]},
+        "still2": {"from": "blender", "asset": 5940, "project": "sprite-fright", "member": "frames/sprite_fright-12.png", "focus": [0.5, 0.5]},
+        "poster": {"from": "commons", "file": "Sprite_Fright-movie_poster.jpg", "crop": [0.1, 0.07, 0.9, 0.615], "focus": [0.5, 0.5], "note": "cropped above the title logo"}
+      }
+    },
+    {
+      "key": "wing-it", "kind": "movie", "year": "2023", "runtime": 4,
+      "title": {"en": "Wing It!", "ar": "طيرانٌ ارتجاليّ!"},
+      "genres": ["Animation", "Comedy", "Family"],
+      "overview": {
+        "en": "A fussy engineer's careful work in an old barn is interrupted by an eager would-be pilot, and soon the two are airborne in a rocket neither of them can steer.",
+        "ar": "مهندسٌ دقيق يعمل بهدوء في حظيرةٍ قديمة، حتى يقتحم عليه طيّارٌ متحمّس عمله، فيجد الاثنان نفسيهما في الجوّ داخل صاروخٍ لا يستطيع أيٌّ منهما توجيهه."
+      },
+      "licence": "CC-BY-4.0", "author": "Blender Foundation", "institution": "Blender Studio",
+      "notice": "(CC) Blender Foundation | studio.blender.org",
+      "page": "https://studio.blender.org/projects/wing-it/",
+      "images": {
+        "backdrop": {"from": "blender", "asset": 7037, "project": "wing-it", "member": "060_0010_A.jpg", "focus": [0.5, 0.5]},
+        "still": {"from": "blender", "asset": 7037, "project": "wing-it", "member": "040_0070_A.jpg", "focus": [0.5, 0.5]},
+        "still2": {"from": "blender", "asset": 7037, "project": "wing-it", "member": "020_0100_A.jpg", "focus": [0.5, 0.5]},
+        "poster": {"from": "blender", "asset": 7022, "project": "wing-it", "crop": [0.0, 0.335, 1.0, 0.795], "focus": [0.5, 0.5], "note": "cropped below the title logo and above the credits"}
+      }
+    },
+    {
+      "key": "coffee-run", "kind": "movie", "year": "2020", "runtime": 3,
+      "title": {"en": "Coffee Run", "ar": "مشوار القهوة"},
+      "genres": ["Animation", "Drama", "Romance"],
+      "overview": {
+        "en": "One strong coffee, and a young woman is off: a breathless sprint through the bittersweet memories of a relationship, from the first meeting to the last.",
+        "ar": "فنجان قهوةٍ قويّ، وتنطلق شابّة في ركضٍ لاهث عبر ذكريات علاقةٍ حلوةٍ ومُرّة، من اللقاء الأول حتى الأخير."
+      },
+      "licence": "CC-BY-4.0", "author": "Blender Foundation", "institution": "Blender Studio",
+      "notice": "(CC) Blender Foundation | studio.blender.org",
+      "page": "https://studio.blender.org/projects/coffee-run/",
+      "images": {
+        "backdrop": {"from": "commons", "file": "Coffee_Run_-_screenshot-Location_09_Engagement-Run_2.png", "focus": [0.62, 0.5]},
+        "still": {"from": "commons", "file": "Coffee_Run_-_screenshot-Location_08_Family-Run_1.png", "focus": [0.4, 0.5]},
+        "still2": {"from": "commons", "file": "Coffee_Run_-_screenshot-Location_06_Wedding-Run_2.png", "focus": [0.5, 0.5]},
+        "poster": {"from": "commons", "file": "Coffee_Run_-_screenshot-Location_06_Wedding-Run_2.png", "focus": [0.69, 0.5], "note": "the poster is mostly its title: a portrait crop of a frame"}
+      }
+    },
+    {
+      "key": "spring", "kind": "movie", "year": "2019", "runtime": 8,
+      "title": {"en": "Spring", "ar": "الربيع"},
+      "genres": ["Animation", "Fantasy", "Adventure"],
+      "overview": {
+        "en": "A shepherd girl and her dog climb into a mountain of ancient spirits, to make sure that winter gives way to spring once more.",
+        "ar": "راعيةٌ صغيرة وكلبها يصعدان إلى جبلٍ تسكنه أرواحٌ قديمة، كي يضمنا أن يفسح الشتاء الطريق للربيع مرّةً أخرى."
+      },
+      "licence": "CC-BY-4.0", "author": "Blender Foundation", "institution": "Blender Studio",
+      "notice": "© Blender Foundation | cloud.blender.org/spring",
+      "page": "https://studio.blender.org/projects/spring/",
+      "images": {
+        "backdrop": {"from": "blender", "asset": 889, "project": "spring", "member": "frames/1807.png", "focus": [0.0, 0.5]},
+        "still": {"from": "blender", "asset": 889, "project": "spring", "member": "frames/1669.png", "focus": [0.5, 0.5]},
+        "still2": {"from": "blender", "asset": 889, "project": "spring", "member": "frames/4336.png", "focus": [0.5, 0.5]},
+        "poster": {"from": "commons", "file": "Spring2019AlphaPosterBlender.jpg", "crop": [0.0, 0.225, 1.0, 0.82], "focus": [0.5, 0.5], "note": "cropped below the title logo and above the credits"}
+      }
+    },
+    {
+      "key": "cosmos-laundromat", "kind": "movie", "year": "2015", "runtime": 12,
+      "title": {"en": "Cosmos Laundromat: First Cycle", "ar": "مغسلة الكون: الدورة الأولى"},
+      "genres": ["Animation", "Comedy", "Fantasy"],
+      "overview": {
+        "en": "On a bleak island, a weary sheep named Franck meets a fast-talking salesman with a remarkable offer: the chance to try out a different life.",
+        "ar": "على جزيرةٍ موحشة، يلتقي خروفٌ متعَب اسمه فرانك ببائعٍ طليق اللسان يحمل له عرضًا مدهشًا: فرصةً لتجربة حياةٍ أخرى."
+      },
+      "licence": "CC-BY-4.0", "author": "Blender Foundation", "institution": "Blender Institute",
+      "notice": "(CC) Blender Foundation | gooseberry.blender.org",
+      "page": "https://studio.blender.org/projects/cosmos-laundromat/",
+      "images": {
+        "backdrop": {"from": "blender", "asset": 1627, "project": "cosmos-laundromat", "member": "cosmos_laundromat_frames/001707.png", "focus": [0.8, 0.5]},
+        "still": {"from": "blender", "asset": 1627, "project": "cosmos-laundromat", "member": "cosmos_laundromat_frames/013171.png", "focus": [0.5, 0.5]},
+        "still2": {"from": "blender", "asset": 1627, "project": "cosmos-laundromat", "member": "cosmos_laundromat_frames/013984.png", "focus": [0.5, 0.5]},
+        "poster": {"from": "commons", "file": "CosmosLaundromatPoster.jpg", "crop": [0.0, 0.06, 1.0, 0.76], "focus": [0.5, 0.5], "note": "cropped above the title logo"}
+      }
+    },
+    {
+      "key": "tears-of-steel", "kind": "movie", "year": "2012", "runtime": 12,
+      "title": {"en": "Tears of Steel", "ar": "دموعٌ من فولاذ"},
+      "genres": ["Science Fiction", "Action"],
+      "overview": {
+        "en": "In a future Amsterdam overrun by machines, a team of scientists stages one last experiment around a painful memory, hoping it can stop the robots.",
+        "ar": "في أمستردام مستقبليّة اجتاحتها الآلات، يعيد فريقٌ من العلماء تمثيل ذكرى مؤلمة في تجربةٍ أخيرة، على أمل أن توقف الروبوتات."
+      },
+      "licence": "CC-BY-3.0", "author": "Blender Foundation", "institution": "Blender Institute",
+      "notice": "(CC) Blender Foundation | mango.blender.org",
+      "page": "https://studio.blender.org/projects/tears-of-steel/",
+      "images": {
+        "backdrop": {"from": "url", "url": "https://media.xiph.org/tearsofsteel/tearsofsteel-1080-png/graded_edit_final_05367.png", "focus": [0.45, 0.5], "trim": true},
+        "still": {"from": "url", "url": "https://media.xiph.org/tearsofsteel/tearsofsteel-1080-png/graded_edit_final_12361.png", "focus": [0.62, 0.5], "trim": true},
+        "still2": {"from": "url", "url": "https://media.xiph.org/tearsofsteel/tearsofsteel-1080-png/graded_edit_final_10029.png", "focus": [0.4, 0.5], "trim": true},
+        "poster": {"from": "commons", "file": "Tos-poster.png", "crop": [0.0, 0.15, 1.0, 0.84], "focus": [0.5, 0.5], "note": "cropped below the title logo and above the credits"}
+      }
+    },
+    {
+      "key": "sintel", "kind": "movie", "year": "2010", "runtime": 15,
+      "title": {"en": "Sintel", "ar": "سِنتل"},
+      "genres": ["Animation", "Fantasy", "Adventure"],
+      "overview": {
+        "en": "A lone young fighter crosses snowfields, markets and mountains to find the baby dragon she once nursed back to health, and learns what time has done to them both.",
+        "ar": "مقاتلةٌ شابّة وحيدة تعبر الثلوج والأسواق والجبال بحثًا عن تنّينٍ صغير اعتنت به يومًا، لتكتشف ما فعله الزمن بكليهما."
+      },
+      "licence": "CC-BY-3.0", "author": "Blender Foundation", "institution": "Blender Institute",
+      "notice": "© copyright Blender Foundation | durian.blender.org",
+      "page": "https://studio.blender.org/projects/sintel/",
+      "images": {
+        "backdrop": {"from": "url", "url": "https://media.xiph.org/sintel/sintel-1080-png/00009311.png", "focus": [0.75, 0.5], "trim": true},
+        "still": {"from": "url", "url": "https://media.xiph.org/sintel/sintel-1080-png/00006491.png", "focus": [0.35, 0.5], "trim": true},
+        "still2": {"from": "url", "url": "https://media.xiph.org/sintel/sintel-1080-png/00012131.png", "focus": [0.5, 0.5], "trim": true},
+        "poster": {"from": "url", "url": "https://media.xiph.org/sintel/sintel-1080-png/00006491.png", "focus": [0.45, 0.5], "trim": true, "note": "no logo-free poster: a portrait crop of a frame"}
+      }
+    },
+    {
+      "key": "big-buck-bunny", "kind": "movie", "year": "2008", "runtime": 10,
+      "title": {"en": "Big Buck Bunny", "ar": "بيغ باك باني"},
+      "genres": ["Animation", "Comedy", "Family"],
+      "overview": {
+        "en": "A big, good-natured rabbit is enjoying a calm spring morning until three forest bullies take one prank too far. His comeback is elaborate, and very funny.",
+        "ar": "أرنبٌ ضخم طيّب القلب يستمتع بصباحٍ ربيعيّ هادئ، حتى يتمادى ثلاثةٌ من مشاغبي الغابة في مقالبهم. وردّه عليهم محكمٌ ومضحكٌ جدًّا."
+      },
+      "licence": "CC-BY-3.0", "author": "Blender Foundation", "institution": "Blender Institute",
+      "notice": "(c) copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+      "page": "https://studio.blender.org/projects/big-buck-bunny/",
+      "images": {
+        "backdrop": {"from": "url", "url": "https://media.xiph.org/BBB/BBB-1080-png/big_buck_bunny_04319.png", "focus": [0.5, 0.5]},
+        "still": {"from": "url", "url": "https://media.xiph.org/BBB/BBB-1080-png/big_buck_bunny_01643.png", "focus": [0.5, 0.5]},
+        "still2": {"from": "url", "url": "https://media.xiph.org/BBB/BBB-1080-png/big_buck_bunny_07530.png", "focus": [0.5, 0.5]},
+        "poster": {"from": "url", "url": "https://media.xiph.org/BBB/BBB-1080-png/big_buck_bunny_03784.png", "focus": [0.53, 0.5], "note": "the poster carries a tagline and the film logo: a portrait crop of a frame"}
+      }
+    },
+    {
+      "key": "elephants-dream", "kind": "movie", "year": "2006", "runtime": 11,
+      "title": {"en": "Elephants Dream", "ar": "حلم الفيلة"},
+      "genres": ["Animation", "Science Fiction"],
+      "overview": {
+        "en": "Old Proog leads young Emo through an endless machine world that seems to bend to whoever believes in it most. Their quarrel over what is real turns dangerous.",
+        "ar": "يقود العجوز بروغ الشابَّ إيمو عبر عالمٍ آليّ لا نهاية له، يبدو أنه يتشكّل وفق من يؤمن به أكثر. ويتحوّل خلافهما حول الحقيقة إلى خطر."
+      },
+      "licence": "CC-BY-2.5", "author": "Blender Foundation and Netherlands Media Art Institute", "institution": "Orange Open Movie Project",
+      "notice": "(c) copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org",
+      "page": "https://studio.blender.org/projects/elephants-dream/",
+      "images": {
+        "backdrop": {"from": "url", "url": "https://media.xiph.org/ED/ED-1080-png/06494.png", "focus": [0.5, 0.5]},
+        "still": {"from": "url", "url": "https://media.xiph.org/ED/ED-1080-png/02974.png", "focus": [0.5, 0.5]},
+        "still2": {"from": "url", "url": "https://media.xiph.org/ED/ED-1080-png/10014.png", "focus": [0.5, 0.5]},
+        "poster": {"from": "commons", "file": "ElephantsDreamPoster.jpg", "crop": [0.0, 0.08, 1.0, 0.6], "focus": [0.5, 0.5], "note": "cropped above the title logo"}
+      }
+    }
+  ],
+  "featured": ["sintel", "spring", "wing-it", "cosmos-laundromat", "sprite-fright", "tears-of-steel", "singularity", "coffee-run"],
+  "rows": [
+    {"id": "studio", "n": ["New from Blender Studio", "جديد استوديو بلندر"], "items": ["singularity", "wing-it", "sprite-fright", "coffee-run", "spring"]},
+    {"id": "classics", "n": ["The open movie classics", "كلاسيكيات الأفلام المفتوحة"], "items": ["cosmos-laundromat", "tears-of-steel", "sintel", "big-buck-bunny", "elephants-dream"]},
+    {"id": "short", "n": ["Ten minutes or less", "عشر دقائق أو أقل"], "items": ["coffee-run", "wing-it", "spring", "big-buck-bunny", "sprite-fright"]}
+  ],
+  "watchFree": {"en": "Free to watch at Blender Studio", "ar": "مشاهدة مجانية على موقع استوديو بلندر"},
+  "games": [
+    {
+      "key": "veloren", "name": "Veloren", "nameAr": "فيلورين",
+      "dev": "Veloren contributors", "released": "2026-01-23", "version": "0.18.0",
+      "genres": ["RPG", "Adventure"],
+      "about": {
+        "en": "A cooperative voxel role-playing game with a huge procedurally generated world: fly over mountains, explore dungeons and build a life in towns run by other players.",
+        "ar": "لعبة تقمّص أدوار تعاونيّة بمكعّبات صغيرة في عالمٍ ضخم يُولَّد آليًّا: حلّق فوق الجبال، واستكشف الأقبية، وابنِ حياتك في مدنٍ يديرها لاعبون آخرون."
+      },
+      "page": "https://veloren.net/",
+      "images": {
+        "hero": {"from": "commons", "file": "Veloren-0.17-screenshot-sunset.jpg", "crop": [0.0, 0.03, 0.855, 0.92], "focus": [0.5, 0.5], "note": "cropped to leave out the game's minimap and hotbar"},
+        "tile": {"from": "commons", "file": "Veloren-0.17-screenshot-horizon.jpg", "crop": [0.05, 0.03, 0.85, 0.9], "focus": [0.5, 0.5], "note": "cropped to leave out the game's minimap and hotbar"},
+        "cover": {"from": "commons", "file": "Veloren-0.17-screenshot-nightfly.jpg", "crop": [0.15, 0.03, 0.85, 0.9], "focus": [0.45, 0.5], "note": "cropped to leave out the game's minimap and hotbar"},
+        "shots": [
+          {"from": "commons", "file": "Veloren-0.17-screenshot-horizon.jpg"},
+          {"from": "commons", "file": "Veloren-0.17-screenshot-nightfly.jpg"},
+          {"from": "commons", "file": "Veloren-0.17-screenshot-sunset.jpg"}
+        ]
+      }
+    },
+    {
+      "key": "zeroad", "name": "0 A.D.", "nameAr": "0 أي. دي.",
+      "dev": "Wildfire Games", "released": "2026-02-18", "version": "0.28.0",
+      "genres": ["Strategy", "History"],
+      "about": {
+        "en": "A historical real-time strategy game of the ancient world: raise a city, gather resources and lead the armies of Kush, Ptolemaic Egypt, Persia or Sparta.",
+        "ar": "لعبة استراتيجيّة تاريخيّة في الزمن الحقيقيّ من العالم القديم: شيّد مدينة، واجمع الموارد، وقُد جيوش كوش أو مصر البطلميّة أو فارس أو إسبرطة."
+      },
+      "page": "https://play0ad.com/",
+      "images": {
+        "hero": {"from": "commons", "file": "0 A.D. - Cité koushite.jpg", "author": "Wildfire Games", "focus": [0.5, 0.5]},
+        "tile": {"from": "commons", "file": "0 A.D. alpha 25 - playing as Spartans.jpg", "author": "Wildfire Games", "crop": [0.12, 0.07, 0.88, 0.78], "focus": [0.45, 0.5], "note": "cropped to leave out the game interface"},
+        "cover": {"from": "commons", "file": "0 A.D. Screenshot 2022.09.30 - 23.19.15.44.png", "author": "Wildfire Games (game); PantheraLeo1359531 (screenshot)", "crop": [0.3, 0.08, 0.62, 0.76], "focus": [0.5, 0.5], "note": "cropped to leave out the game interface"},
+        "shots": [
+          {"from": "commons", "file": "0 A.D. alpha 15 screenshot Ptolemaic Egyptians ships and pharos.png"},
+          {"from": "commons", "file": "0 A.D. Screenshot 2022.09.30 - 23.19.15.44.png", "author": "Wildfire Games (game); PantheraLeo1359531 (screenshot)"},
+          {"from": "commons", "file": "0 A.D. alpha 25 - playing as Spartans.jpg"}
+        ]
+      }
+    },
+    {
+      "key": "supertuxkart", "name": "SuperTuxKart", "nameAr": "سوبر تكس كارت",
+      "dev": "SuperTuxKart team", "released": "2025-10-20", "version": "1.5",
+      "genres": ["Racing", "Family"],
+      "about": {
+        "en": "A cheerful kart racer with tracks from jungle temples to snowy villages: race friends on the same sofa, drift for boosts and use power-ups to stay ahead.",
+        "ar": "سباق سيّاراتٍ صغيرة مرِح بحلباتٍ من معابد الأدغال إلى القرى المثلجة: نافِس أصدقاءك على الأريكة نفسها، وانزلق لتكسب سرعة، واستخدم المعزّزات لتبقى في المقدّمة."
+      },
+      "page": "https://supertuxkart.net/",
+      "images": {
+        "hero": {"from": "commons", "file": "Supertuxkart-0.9-screenshot-2.jpg", "focus": [0.5, 0.5]},
+        "tile": {"from": "commons", "file": "Supertuxkart-0.9-screenshot-1.jpg", "focus": [0.5, 0.5]},
+        "cover": {"from": "commons", "file": "Supertuxkart-0.9-screenshot-7.jpg", "focus": [0.5, 0.5]},
+        "shots": [
+          {"from": "commons", "file": "Supertuxkart-0.9-screenshot-1.jpg"},
+          {"from": "commons", "file": "Supertuxkart-0.9-screenshot-7.jpg"},
+          {"from": "commons", "file": "Supertuxkart-0.9-screenshot-19.jpg"}
+        ]
+      }
+    },
+    {
+      "key": "teeworlds", "name": "Teeworlds", "nameAr": "تي ورلدز",
+      "dev": "Teeworlds contributors", "released": "2020-04-19", "version": "0.7.5",
+      "genres": ["Action", "Platformer"],
+      "about": {
+        "en": "A fast two-dimensional online shooter with grappling hooks: swing across hand-drawn maps and capture the flag with up to sixteen players.",
+        "ar": "لعبة تصويب سريعة ثنائيّة الأبعاد عبر الإنترنت مع خطّاف للتأرجح: تنقّل عبر خرائط مرسومة باليد، واستولِ على العَلَم مع ما يصل إلى ستة عشر لاعبًا."
+      },
+      "page": "https://www.teeworlds.com/",
+      "images": {
+        "hero": {"from": "commons", "file": "Teeworlds 0.6.0 preview jungle.png", "focus": [0.5, 0.5]},
+        "tile": {"from": "commons", "file": "Teeworlds 0.6.0 preview winter.png", "focus": [0.5, 0.5]},
+        "cover": {"from": "commons", "file": "Teeworlds 0.6.0 preview desert.png", "focus": [0.5, 0.5]},
+        "shots": [
+          {"from": "commons", "file": "Teeworlds 0.6.0 preview grass.png"},
+          {"from": "commons", "file": "Teeworlds 0.6.0 preview desert.png"},
+          {"from": "commons", "file": "Teeworlds 0.6.0 preview winter.png"}
+        ]
+      }
+    }
+  ],
+  "gamesOrder": ["veloren", "zeroad", "supertuxkart", "teeworlds"],
+  "photos": [
+    {"key": "felucca", "file": "Felucca_and_Nile_sunset.jpg", "focus": [0.5, 0.6], "title": {"en": "Felucca on the Nile at sunset", "ar": "فلوكة على النيل عند الغروب"}},
+    {"key": "luxor", "file": "Luxor,_Egypt,_Sunset_on_Nile_River.jpg", "focus": [0.5, 0.55], "title": {"en": "Sunset on the Nile, Luxor", "ar": "الغروب على النيل، الأقصر"}},
+    {"key": "zamalek", "file": "Egypt,_Night_Cairo_and_river_Nile,_Zamalek_city_lights.jpg", "focus": [0.5, 0.5], "title": {"en": "Cairo and the Nile at night, Zamalek", "ar": "القاهرة والنيل ليلًا، الزمالك"}},
+    {"key": "cairodawn", "file": "Cairo_skyline_at_sunrise_(14794900622).jpg", "focus": [0.5, 0.55], "title": {"en": "Cairo skyline at sunrise", "ar": "أفق القاهرة عند الشروق"}},
+    {"key": "whitedesert", "file": "Desert_blanc.jpg", "focus": [0.5, 0.6], "title": {"en": "The White Desert", "ar": "الصحراء البيضاء"}},
+    {"key": "siwa", "file": "Siwa_Oasis,_Western_Desert,_Egypt.jpg", "focus": [0.5, 0.55], "title": {"en": "Siwa Oasis, Western Desert", "ar": "واحة سيوة، الصحراء الغربية"}},
+    {"key": "redsea", "file": "Red_Sea_Hurghada_R03.jpg", "focus": [0.5, 0.5], "title": {"en": "The Red Sea at Hurghada", "ar": "البحر الأحمر في الغردقة"}},
+    {"key": "sinai", "file": "Lever_de_soleil_Mont_Sinaï_Egypte_-_Sunrise_Mount_Sinai_Egypt_-_Photo_image_picture_(12859772904).jpg", "focus": [0.5, 0.55], "title": {"en": "Sunrise from Mount Sinai", "ar": "الشروق من جبل سيناء"}},
+    {"key": "issnile", "file": "ISS035-E-007148_Nile_-_Sinai_-_Dead_Sea_-_Wide_Angle_View.jpg", "focus": [0.5, 0.5], "title": {"en": "The Nile and Sinai from the International Space Station", "ar": "النيل وسيناء من محطة الفضاء الدولية"}},
+    {"key": "deltanight", "file": "Nile_River_Delta_at_Night.JPG", "focus": [0.5, 0.45], "title": {"en": "The Nile Delta at night, from orbit", "ar": "دلتا النيل ليلًا من المدار"}},
+    {"key": "cairospace", "file": "Cairo,_Egypt,_pictured_at_night_from_space_(iss074e0790404).jpg", "focus": [0.5, 0.5], "title": {"en": "Cairo at night, from space", "ar": "القاهرة ليلًا من الفضاء"}},
+    {"key": "artemis", "file": "Earth_From_the_Perspective_of_Artemis_II.jpg", "focus": [0.5, 0.5], "title": {"en": "Earth from Artemis II", "ar": "الأرض من مركبة أرتميس ٢"}},
+    {"key": "cliffs", "file": "NASA’s_Webb_Reveals_Cosmic_Cliffs,_Glittering_Landscape_of_Star_Birth.jpg", "focus": [0.5, 0.35], "title": {"en": "Cosmic Cliffs in the Carina Nebula, by Webb", "ar": "المنحدرات الكونية في سديم القاعدة، بعين تلسكوب ويب"}}
+  ],
+  "photosByDaypart": {
+    "dawn": ["cairodawn", "sinai", "whitedesert"],
+    "day": ["siwa", "redsea", "whitedesert", "luxor"],
+    "dusk": ["felucca", "luxor", "siwa"],
+    "night": ["zamalek", "deltanight", "cairospace", "issnile", "artemis", "cliffs"]
+  },
+  "art": [
+    {"key": "fromentin-nile", "museum": "aic", "id": 57191, "title": {"en": "On the Nile", "ar": "على النيل"}},
+    {"key": "roberts-cairo-west", "museum": "cma", "id": "1953.531", "title": {"en": "Cairo, Looking West (Egypt and Nubia, vol. III, no. 26)", "ar": "القاهرة، منظرٌ نحو الغرب (مصر والنوبة، المجلد الثالث، رقم ٢٦)"}},
+    {"key": "roberts-sultan-hassan", "museum": "cma", "id": "1953.532", "title": {"en": "Mosque of Sultan Hassan, Cairo (Egypt and Nubia, vol. III, no. 8)", "ar": "مسجد السلطان حسن، القاهرة (مصر والنوبة، المجلد الثالث، رقم ٨)"}},
+    {"key": "girault-egypt", "museum": "met", "id": 726471, "title": {"en": "[Egypt]", "ar": "[مصر]"}},
+    {"key": "nome-gods", "museum": "cma", "id": "1961.205", "title": {"en": "Nome Gods Bearing Offerings", "ar": "آلهة الأقاليم يحملون القرابين"}},
+    {"key": "mamluk-carpet", "museum": "met", "id": 447510, "backgroundCrop": [0.015, 0.0, 1.0, 1.0], "title": {"en": "Mamluk Carpet", "ar": "سجّادة مملوكيّة"}},
+    {"key": "cairo-interlace", "museum": "met", "id": 452203, "title": {"en": "Wall Panel with Geometric Interlace", "ar": "لوحة جداريّة بزخارف هندسيّة متشابكة"}},
+    {"key": "fatimid-bowl", "museum": "cma", "id": "1944.476", "title": {"en": "Luster Bowl with Antelope", "ar": "سلطانيّة من الخزف ذي البريق المعدنيّ يزيّنها ظبي"}},
+    {"key": "iznik-tiles", "museum": "met", "id": 447017, "title": {"en": "Tile Panel", "ar": "لوحة من البلاطات الخزفيّة"}},
+    {"key": "church-andes", "museum": "met", "id": 10481, "title": {"en": "Heart of the Andes", "ar": "قلب جبال الأنديز"}},
+    {"key": "church-twilight", "museum": "cma", "id": "1965.233", "title": {"en": "Twilight in the Wilderness", "ar": "الغسق في البرّيّة"}},
+    {"key": "bierstadt-rockies", "museum": "met", "id": 10154, "title": {"en": "The Rocky Mountains, Lander's Peak", "ar": "جبال روكي، قمّة لاندر"}},
+    {"key": "avercamp-winter", "museum": "rijks", "id": "SK-A-1718", "title": {"en": "Winter Landscape with Ice Skaters", "ar": "منظرٌ شتويّ مع متزلّجين على الجليد"}},
+    {"key": "monet-wheat", "museum": "aic", "id": 64818, "title": {"en": "Stacks of Wheat (End of Summer)", "ar": "أكوام القمح (نهاية الصيف)"}},
+    {"key": "hokusai-wave", "museum": "met", "id": 45434, "title": {"en": "Under the Wave off Kanagawa", "ar": "تحت الموجة قبالة كاناغاوا"}}
+  ],
+  "apps": [
+    {"id": "ps5", "icon": "psapp", "n": ["PlayStation 5", "بلايستيشن ٥"], "kind": "input", "sub": ["HDMI 1", "HDMI 1"], "cap": "input", "initial": "P"},
+    {"id": "netflix", "n": ["Netflix", "نتفليكس"], "kind": "video", "cap": "launch"},
+    {"id": "youtube", "n": ["YouTube", "يوتيوب"], "kind": "video", "cap": "launch"},
+    {"id": "shahid", "n": ["Shahid", "شاهد"], "kind": "video", "cap": "launch"},
+    {"id": "watchit", "n": ["Watch It", "ووتش إت"], "kind": "video", "cap": "launch"},
+    {"id": "osn", "n": ["OSN+", "أو إس إن+"], "kind": "video", "cap": "launch"},
+    {"id": "appletv", "n": ["Apple TV", "آبل تي في"], "kind": "video", "cap": "launch"},
+    {"id": "tod", "n": ["TOD", "تود"], "kind": "sport", "cap": "launch"},
+    {"id": "prime", "n": ["Prime Video", "برايم فيديو"], "kind": "video", "cap": "launch"},
+    {"id": "spotify", "n": ["Spotify", "سبوتيفاي"], "kind": "music", "cap": "launch"},
+    {"id": "anghami", "n": ["Anghami", "أنغامي"], "kind": "music", "cap": "launch"}
+  ],
+  "samples": {
+    "gameStats": {
+      "veloren": {"progress": 38, "trophies": {"bronze": 14, "silver": 5, "gold": 2, "platinum": 0}, "minutesPlayed": 1715, "lastPlayed": "2026-12-12", "friends": ["Sandpiper_77", "NightFelucca"]},
+      "zeroad": {"progress": 61, "trophies": {"bronze": 22, "silver": 9, "gold": 3, "platinum": 0}, "minutesPlayed": 3290, "lastPlayed": "2026-12-09", "friends": ["Pharos_Keeper"]},
+      "supertuxkart": {"progress": 84, "trophies": {"bronze": 30, "silver": 12, "gold": 6, "platinum": 1}, "minutesPlayed": 940, "lastPlayed": "2026-12-11", "friends": ["Sandpiper_77", "KoshariKart", "Lotus.Rider"]},
+      "teeworlds": {"progress": 17, "trophies": {"bronze": 6, "silver": 1, "gold": 0, "platinum": 0}, "minutesPlayed": 210, "lastPlayed": "2026-11-28", "friends": []}
+    },
+    "agenda": [
+      {"start": "08:30", "end": "09:00", "title": {"en": "Morning walk by the river", "ar": "مشي الصباح على الكورنيش"}, "where": {"en": "Corniche", "ar": "الكورنيش"}},
+      {"start": "11:00", "end": "11:45", "title": {"en": "Video call with the design team", "ar": "مكالمة فيديو مع فريق التصميم"}, "where": {"en": "Living room TV", "ar": "تلفاز غرفة المعيشة"}},
+      {"start": "16:30", "end": "17:30", "title": {"en": "Pick up the kids from practice", "ar": "إحضار الأولاد من التمرين"}, "where": {"en": "Sports club", "ar": "النادي"}},
+      {"start": "20:00", "end": "22:00", "title": {"en": "Family film night", "ar": "سهرة فيلم مع العائلة"}, "where": {"en": "Home", "ar": "البيت"}}
+    ],
+    "sports": [
+      {"competition": {"en": "Nile Premier League (sample)", "ar": "دوري النيل الممتاز (مثال)"}, "home": {"en": "Lotus Athletic", "ar": "لوتس أثلتيك"}, "away": {"en": "Felucca FC", "ar": "نادي الفلوكة"}, "kickoff": "17:00", "status": "finished", "score": [2, 1], "venue": {"en": "Riverside Stadium", "ar": "استاد الضفّة"}},
+      {"competition": {"en": "Nile Premier League (sample)", "ar": "دوري النيل الممتاز (مثال)"}, "home": {"en": "Obelisk Rovers", "ar": "أوبليسك روفرز"}, "away": {"en": "Papyrus United", "ar": "بردي يونايتد"}, "kickoff": "19:00", "status": "live", "minute": 63, "score": [0, 0], "venue": {"en": "Obelisk Park", "ar": "ملعب المسلّة"}},
+      {"competition": {"en": "Delta Cup (sample)", "ar": "كأس الدلتا (مثال)"}, "home": {"en": "Scarab City", "ar": "سكاراب سيتي"}, "away": {"en": "Mirage Wanderers", "ar": "ميراج وندررز"}, "kickoff": "21:30", "status": "scheduled", "score": null, "venue": {"en": "Delta Arena", "ar": "صالة الدلتا"}}
+    ],
+    "headlines": [
+      {"id": "h1", "published": "2026-12-12T07:40:00Z", "title": {"en": "City council approves a new riverside cycling lane", "ar": "مجلس المدينة يوافق على مسار جديد للدراجات بمحاذاة النهر"}},
+      {"id": "h2", "published": "2026-12-12T07:05:00Z", "title": {"en": "Mild, sunny weekend expected across the north coast", "ar": "توقّعات بعطلة أسبوعية معتدلة ومشمسة على الساحل الشمالي"}},
+      {"id": "h3", "published": "2026-12-12T06:30:00Z", "title": {"en": "Local robotics team wins a regional schools contest", "ar": "فريق روبوتات محلي يفوز بمسابقة إقليمية للمدارس"}},
+      {"id": "h4", "published": "2026-12-12T05:50:00Z", "title": {"en": "Old cinema reopens after a two-year restoration", "ar": "إعادة افتتاح سينما قديمة بعد عامين من الترميم"}},
+      {"id": "h5", "published": "2026-12-12T05:15:00Z", "title": {"en": "Farmers report an early start to the date harvest", "ar": "المزارعون يبدأون حصاد التمر مبكرًا هذا العام"}},
+      {"id": "h6", "published": "2026-12-12T04:40:00Z", "title": {"en": "Night market adds a weekly book fair", "ar": "السوق الليلي يضيف معرضًا أسبوعيًا للكتب"}}
+    ]
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/foyer-theme-2.schema.json",
+  "format": "foyer-theme/2",
+  "id": "foyer.mirage",
+  "version": "0.3.0",
+  "engine": "^0.3",
+  "author": {
+    "name": "Foyer contributors",
+    "url": "https://github.com/MahmoudSamirEbeid/Foyer"
+  },
+  "license": "Apache-2.0",
+  "preset": "mirage",
+  "name": {
+    "en": "Mirage",
+    "ar": "سراب"
+  },
+  "description": {
+    "en": "Liquid glass over a living photograph. A floating dock that magnifies as you move.",
+    "ar": "زجاج سائل فوق صورة حية، ورصيف عائم يكبّر ما تقف عليه."
+  },
+  "tokens": {
+    "color": {
+      "background": "#0a1018",
+      "ink": "#ffffff",
+      "inkDim": "#ffffffb8",
+      "accent": "#ffffff"
+    },
+    "radius": {
+      "card": 28,
+      "pill": 999
+    },
+    "type": {
+      "display": "Readex Pro",
+      "body": "Readex Pro",
+      "arabic": "Readex Pro",
+      "scale": 1
+    },
+    "glass": {
+      "material": "baked",
+      "veil": 0.35,
+      "rim": true
+    },
+    "motion": {
+      "profile": "full",
+      "focusScale": 1.12,
+      "durationMs": 220
+    },
+    "focus": {
+      "style": "magnify-puck"
+    }
+  },
+  "background": {
+    "source": "daypart-photos",
+    "scrim": "soft",
+    "kenBurns": true
+  },
+  "ambient": {
+    "source": "daypart-photos",
+    "clock": "glass-card",
+    "idleMinutes": 10
+  }
+}

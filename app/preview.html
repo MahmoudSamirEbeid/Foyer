@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="foyer-packs" content="private/pack.js demo/pack.js">
+<title>Foyer preview</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles/foyer.css">
+<link rel="stylesheet" href="styles/themes/premiere.css">
+<link rel="stylesheet" href="styles/themes/arena.css">
+<link rel="stylesheet" href="styles/themes/mirage.css">
+<link rel="stylesheet" href="styles/themes/diwan.css">
+<link rel="stylesheet" href="styles/screens.css">
+<link rel="stylesheet" href="styles/today.css">
+<link rel="stylesheet" href="styles/settings.css">
+</head>
+<body data-entry="preview">
+<header class="studio-bar">
+  <div class="sb-name"><b>Foyer</b> <span>Desktop preview. With your own private pack, keep any screenshots to yourself.</span></div>
+  <nav class="sb-themes" aria-label="Theme">
+    <button data-theme-pick="premiere">Premiere</button><button data-theme-pick="arena">Arena</button><button data-theme-pick="mirage">Mirage</button><button data-theme-pick="diwan">Diwan</button>
+  </nav>
+  <div class="sb-act"><button data-k="lang">العربية / English</button><button id="tvbtn" class="pri">TV mode</button></div>
+</header>
+<main id="stage" tabindex="-1">
+  <div id="wrap">
+    <div id="tv" data-theme="premiere" data-material="baked" data-motion="full" dir="ltr" lang="en">
+      <div id="bg" aria-hidden="true"><div class="bgl"></div><div class="bgl"></div><div class="scrim"></div></div>
+      <div id="top"></div>
+      <div id="scr"></div>
+      <div id="amb" aria-live="off"></div>
+      <div id="ov"></div>
+      <div id="md"></div>
+      <div id="fx" aria-hidden="true"></div>
+      <div id="rl" aria-hidden="true"></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div>
+</main>
+<footer class="studio-keys">
+  <span><kbd>Arrows</kbd> move</span><span><kbd>Enter</kbd> select</span><span><kbd>Backspace</kbd> back</span><span><kbd>H</kbd> home</span><span><kbd>1</kbd>–<kbd>4</kbd> Watch, Play, Today, Ambient (red, green, yellow, blue)</span><span><kbd>G</kbd> Settings</span><span><kbd>C</kbd> Control Center</span><span><kbd>S</kbd> Theme Studio</span><span><kbd>A</kbd> Ambient</span><span><kbd>L</kbd> language</span><span><kbd>I</kbd> reality labels</span><span><kbd>T</kbd> TV mode</span><span>Mouse and wheel work like the Magic Remote pointer.</span>
+</footer>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+/* Screen layouts every theme shares: Cinema (from Premiere) and the game center (Arena's home and every Games screen).
+   Loaded after the theme files: the Games screen's scrim must win over Premiere's, as it always has. */
+
+/* Cinema */
+.s-cin .hero { inset-inline-start: 96px; top: 150px; width: 960px; } .s-cin .hero .logo { max-height: 160px; } .s-cin .hero .logo.wide { max-height: 104px; } .s-cin .hero .ovw { -webkit-line-clamp: 2; }
+.s-cin .vs { padding-top: 668px; }
+
+/* Game center */
+[data-screen=play] #bg .scrim { background: linear-gradient(90deg, rgba(5,7,12,.88) 0%, rgba(5,7,12,.55) 34%, rgba(5,7,12,0) 64%), linear-gradient(0deg, rgba(5,7,12,.92) 0%, rgba(5,7,12,.3) 34%, rgba(5,7,12,0) 50%), linear-gradient(180deg, rgba(5,7,12,.7), rgba(5,7,12,0) 30%); }
+[data-screen=play][dir=rtl] #bg .scrim { background: linear-gradient(270deg, rgba(5,7,12,.88) 0%, rgba(5,7,12,.55) 34%, rgba(5,7,12,0) 64%), linear-gradient(0deg, rgba(5,7,12,.92) 0%, rgba(5,7,12,.3) 34%, rgba(5,7,12,0) 50%), linear-gradient(180deg, rgba(5,7,12,.7), rgba(5,7,12,0) 30%); }
+.s-gc .ar-tiles { position: absolute; top: 160px; inset-inline: 96px 0; height: 250px; z-index: 4; transition: transform .45s var(--e), opacity .35s var(--e); }
+.s-gc .ar-tiles .track { gap: 18px; align-items: flex-start; }
+.tile { position: relative; flex: none; width: 128px; height: 128px; border-radius: 22px; transform-origin: left top; transition: scale .32s var(--e), translate .32s var(--e), opacity .2s; }
+[dir=rtl] .tile { transform-origin: right top; }
+.tile .art { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; box-shadow: 0 8px 22px rgba(0,0,0,.45); }
+.tile .tname { position: absolute; top: calc(100% + 10px); inset-inline-start: 2px; width: max-content; max-width: 420px; font-size: 18px; font-weight: 600; line-height: 1.2; opacity: 0; transition: opacity .2s; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.tile.on, .ar-tiles:not(.hot) .tile.cur { scale: 1.5; z-index: 2; }
+.tile.on ~ *, .ar-tiles:not(.hot) .tile.cur ~ * { translate: calc(var(--dir) * 84px) 0; }
+.tile.on .tname, .ar-tiles:not(.hot) .tile.cur .tname { opacity: 1; }
+.tile.on::after { content: ''; position: absolute; inset: -5px; border-radius: 26px; box-shadow: 0 0 0 3px #fff, 0 0 26px rgba(255,255,255,.4); pointer-events: none; }
+.ar-tiles.hot .tile:not(.on) { opacity: .78; }
+.libtile { display: grid; place-items: center; background: rgba(255,255,255,.12); color: #fff; } .libtile svg { width: 48px; height: 48px; }
+.s-gc .sep { flex: none; width: 2px; height: 84px; margin: 22px 10px; background: rgba(255,255,255,.28); transition: translate .32s var(--e); }
+.s-gc .hero { inset-inline-start: 96px; top: auto; bottom: 262px; width: 980px; }
+.s-gc .hero .ovw { -webkit-line-clamp: 2; }
+.s-gc .ar-cards { position: absolute; top: 836px; inset-inline: 96px 0; z-index: 3; transition: transform .45s var(--e); }
+.s-gc .ar-cards .track { gap: 26px; }
+.acard { position: relative; flex: none; width: 420px; height: 200px; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px 26px; box-sizing: border-box; transition: transform .25s var(--e); }
+.acard .art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.acard.shots::after, .acard.still::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.75), transparent 60%); }
+.acard .lbl { position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; font-size: var(--t-s); font-weight: 600; }
+.acard .lbl svg { width: 30px; height: 30px; } .acard .lbl b { font-weight: 400; color: var(--dim); }
+.acard.about, .acard.ps { justify-content: flex-start; gap: 10px; }
+.acard p { position: relative; z-index: 3; font-size: var(--t-xs); line-height: 1.4; color: rgba(255,255,255,.8); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.acard .sub { position: relative; z-index: 3; margin-top: auto; font-size: 18px; color: var(--dim); }
+#tv[lang=ar] .acard p { -webkit-line-clamp: 2; line-height: 1.5; }
+.acard.ps .lbl { padding-inline-end: 60px; }
+.acard.ps .kico { position: absolute; top: 22px; inset-inline-end: 22px; z-index: 3; width: 48px; height: 48px; }
+.acard.on { transform: scale(1.06); box-shadow: 0 0 0 4px #fff, 0 0 30px rgba(255,255,255,.35); z-index: 2; }
+.s-gc .credit { bottom: 18px; font-size: 15px; }
+/* moving down into the activity cards: the tile strip and header lift away */
+.s-gc.deep .ar-tiles { transform: translateY(-260px); opacity: 0; }
+.s-gc.deep .hero { transform: translateY(-420px); }
+.s-gc.deep .hero .acts { opacity: 0; }
+.s-gc .hero .acts { transition: opacity .3s var(--e); }
+.s-gc.deep .ar-cards { transform: translateY(-440px); }
+.s-gc .ar-media { position: absolute; top: 1130px; inset-inline: 96px 0; z-index: 3; transition: transform .45s var(--e); }
+.s-gc .ar-media .track { gap: 26px; }
+.s-gc.deep .ar-media { transform: translateY(-480px); }
+.s-gc.deeper .ar-cards { transform: translateY(-470px); opacity: .5; }
+.mshot { position: relative; flex: none; width: 420px; height: 236px; border-radius: 18px; overflow: hidden; transition: transform .25s var(--e); }
+.mshot .art { width: 100%; height: 100%; object-fit: cover; }
+.mshot.on { transform: scale(1.06); box-shadow: 0 0 0 4px #fff, 0 0 30px rgba(255,255,255,.35); z-index: 2; }
+#tv:has(.s-gc.deep) .top { opacity: 0; transform: translateY(-40px); }
+#tv:has(.s-gc.deep) #bg .bgl.on { opacity: .55; }

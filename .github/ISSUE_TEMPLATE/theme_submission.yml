@@ -1,0 +1,28 @@
+name: Theme submission
+description: Share a foyer-theme/2 package.
+labels: [theme]
+body:
+  - type: input
+    id: link
+    attributes:
+      label: Link to the package
+      description: A repository or release containing the theme folder.
+    validations:
+      required: true
+  - type: textarea
+    id: validator
+    attributes:
+      label: Validator output
+      description: Paste the output of `node tools/validate-theme.mjs <folder>`.
+      render: text
+    validations:
+      required: true
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Rights
+      options:
+        - label: I made every asset myself, or its licence allows redistribution, and each one is listed with its licence and attribution.
+          required: true
+        - label: The package contains no copyrighted film, game or app artwork.
+          required: true

@@ -1,0 +1,21 @@
+Foyer
+Copyright 2026 The Foyer Authors
+
+The source code is licensed under the Apache License, Version 2.0 (see LICENSE).
+The documentation in docs/ is licensed under Creative Commons Attribution 4.0
+International (CC BY 4.0); code snippets within it are also available under Apache-2.0.
+Themes and artwork created for Foyer are licensed under CC BY 4.0 unless their files say otherwise.
+
+Third-party material included in this repository keeps its own licence:
+
+- Fonts in fonts/ are licensed under the SIL Open Font License 1.1. Their copyright
+  notices and licence texts are in LICENSES/fonts/.
+- Images in demo/ are public domain or openly licensed. Each file's licence, author and
+  source are listed in LICENSES/assets.json and shown on Foyer's credits screen.
+
+"Foyer" is the name of this project. The Apache License does not grant permission to use
+the project's name except as required to describe its origin.
+
+LG, webOS, PlayStation, PS5 and other product names are trademarks of their owners. Foyer is
+an independent project and is not affiliated with or endorsed by LG Electronics, Sony
+Interactive Entertainment or any other company named in this repository.

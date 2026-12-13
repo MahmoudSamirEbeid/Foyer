@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/foyer-theme-2.schema.json",
+  "format": "foyer-theme/2",
+  "id": "foyer.arena",
+  "version": "0.3.0",
+  "engine": "^0.3",
+  "author": {
+    "name": "Foyer contributors",
+    "url": "https://github.com/MahmoudSamirEbeid/Foyer"
+  },
+  "license": "Apache-2.0",
+  "preset": "arena",
+  "name": {
+    "en": "Arena",
+    "ar": "الساحة"
+  },
+  "description": {
+    "en": "A game center. Square tiles along the top, the game's own art behind them, activity underneath.",
+    "ar": "مركز ألعاب: مربعات في الأعلى وفن اللعبة خلفها والنشاط أسفلها."
+  },
+  "tokens": {
+    "color": {
+      "background": "#05070c",
+      "ink": "#ffffff",
+      "inkDim": "#ffffffb3",
+      "accent": "#3d7bff"
+    },
+    "radius": {
+      "card": 12,
+      "pill": 999
+    },
+    "type": {
+      "display": "Saira",
+      "body": "Saira",
+      "arabic": "Alexandria",
+      "scale": 1
+    },
+    "glass": {
+      "material": "baked",
+      "veil": 0.3,
+      "rim": true
+    },
+    "motion": {
+      "profile": "full",
+      "focusScale": 1.08,
+      "durationMs": 180
+    },
+    "focus": {
+      "style": "ring-expand"
+    }
+  },
+  "background": {
+    "source": "focused-artwork",
+    "scrim": "cinematic",
+    "kenBurns": false
+  },
+  "ambient": {
+    "source": "game-heroes",
+    "clock": "start-top",
+    "idleMinutes": 10
+  }
+}

@@ -1,0 +1,73 @@
+/* DIWAN: Arabic first. */
+[data-theme=diwan] { --f-disp: 'Amiri', serif; --gold: #d6b06a; --sand: #efe3c8; --night: #0d1326; --ink: #f3ead6; --dim: rgba(239,227,200,.66); --acc: #d6b06a; }
+[data-theme=diwan] #bg { background: var(--night); }
+[data-theme=diwan][data-screen=home] #bg .scrim { background: linear-gradient(90deg, var(--night) 0%, color-mix(in srgb, var(--night) 94%, transparent) 30%, color-mix(in srgb, var(--night) 42%, transparent) 58%, color-mix(in srgb, var(--night) 20%, transparent) 100%), linear-gradient(0deg, color-mix(in srgb, var(--night) 92%, transparent) 0%, color-mix(in srgb, var(--night) 0%, transparent) 30%), linear-gradient(180deg, color-mix(in srgb, var(--night) 60%, transparent), transparent 22%); }
+[data-theme=diwan][data-screen=home][dir=rtl] #bg .scrim { background: linear-gradient(270deg, var(--night) 0%, color-mix(in srgb, var(--night) 94%, transparent) 30%, color-mix(in srgb, var(--night) 42%, transparent) 58%, color-mix(in srgb, var(--night) 20%, transparent) 100%), linear-gradient(0deg, color-mix(in srgb, var(--night) 92%, transparent) 0%, color-mix(in srgb, var(--night) 0%, transparent) 30%), linear-gradient(180deg, color-mix(in srgb, var(--night) 60%, transparent), transparent 22%); }
+[data-theme=diwan][data-screen=play] #bg .scrim { background: linear-gradient(90deg, color-mix(in srgb, var(--night) 90%, transparent), color-mix(in srgb, var(--night) 40%, transparent) 45%, transparent 70%), linear-gradient(0deg, color-mix(in srgb, var(--night) 92%, transparent), transparent 50%); }
+[dir=rtl][data-theme=diwan][data-screen=play] #bg .scrim { background: linear-gradient(270deg, color-mix(in srgb, var(--night) 90%, transparent), color-mix(in srgb, var(--night) 40%, transparent) 45%, transparent 70%), linear-gradient(0deg, color-mix(in srgb, var(--night) 92%, transparent), transparent 50%); }
+[data-theme=diwan][data-screen=watch] #bg .scrim { background: linear-gradient(90deg, rgba(0,0,0,.82), rgba(0,0,0,.35) 45%, transparent 70%), linear-gradient(0deg, rgba(0,0,0,.9), transparent 50%); }
+[dir=rtl][data-theme=diwan][data-screen=watch] #bg .scrim { background: linear-gradient(270deg, rgba(0,0,0,.82), rgba(0,0,0,.35) 45%, transparent 70%), linear-gradient(0deg, rgba(0,0,0,.9), transparent 50%); }
+[data-theme=diwan][data-motion] #bg .bgl { animation-duration: 80s; }
+[data-theme=diwan] .top { top: 62px; inset-inline: 420px 120px; }
+[data-theme=diwan][data-screen=home] .top .clockbox { display: none; }
+[data-theme=diwan] .top .tabs { margin-inline: auto 0; }
+[data-theme=diwan] .tab { color: var(--dim); font-weight: 400; border-radius: 0; height: 56px; padding: 0 20px; position: relative; }
+[data-theme=diwan] .tab.cur { color: var(--gold); }
+[data-theme=diwan] .tab::after, [data-theme=diwan] .tab.cur::after { display: block; width: auto; margin: 0; border-radius: 0; left: auto; content: ''; position: absolute; inset-inline: 20px; bottom: 6px; height: 1px; background: var(--gold); transform: scaleX(0); transition: transform .3s var(--e); }
+[data-theme=diwan] .tab.cur::after, [data-theme=diwan] .tab.on::after { transform: scaleX(1); }
+[data-theme=diwan] .tab.on { background: none; color: #fff; transform: none; }
+[data-theme=diwan] .tool { color: var(--gold); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+[data-theme=diwan] .tool.on { background: var(--gold); color: var(--night); }
+[data-theme=diwan] .wxmini { color: var(--sand); }
+[data-theme=diwan] .clk { font-family: var(--f-disp); }
+[data-theme=diwan] .btn { border-radius: 0; background: color-mix(in srgb, var(--sand) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent); }
+[data-theme=diwan] .btn.pri { background: var(--gold); color: var(--night); }
+[data-theme=diwan] .btn.on { background: var(--sand); color: var(--night); transform: none; box-shadow: 0 0 0 2px var(--night), 0 0 0 4px var(--gold); }
+[data-theme=diwan] .card, [data-theme=diwan] .tile .art, [data-theme=diwan] .acard { border-radius: 4px; }
+[data-theme=diwan] .card { overflow: hidden; } [data-theme=diwan] .card .cap { display: none; }
+[data-theme=diwan] .card.on, [data-theme=diwan] .acard.on { transform: none; box-shadow: 0 0 0 2px var(--night), 0 0 0 4px var(--gold), 0 20px 40px rgba(0,0,0,.5); }
+[data-theme=diwan] .mshot { border-radius: 4px; } [data-theme=diwan] .mshot.on { transform: none; box-shadow: 0 0 0 2px var(--night), 0 0 0 4px var(--gold); }
+[data-theme=diwan] .tile.on::after { box-shadow: 0 0 0 2px var(--gold); border-radius: 6px; }
+[data-theme=diwan] .kicker, [data-theme=diwan] .rowh { color: var(--gold); }
+.mj-frame { position: absolute; inset: 34px; border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent); pointer-events: none; z-index: 1; }
+.mj-frame::before { content: ''; position: absolute; inset: 7px; border: 1px solid color-mix(in srgb, var(--gold) 16%, transparent); }
+.mj-frame i { position: absolute; width: 60px; height: 60px; color: var(--gold); }
+.mj-frame .orn { width: 60px; height: 60px; display: block; }
+.mj-frame .c1 { top: -1px; left: -1px; } .mj-frame .c2 { top: -1px; right: -1px; transform: scaleX(-1); } .mj-frame .c3 { bottom: -1px; left: -1px; transform: scaleY(-1); } .mj-frame .c4 { bottom: -1px; right: -1px; transform: scale(-1); }
+.mj-word { position: absolute; top: 66px; inset-inline-start: 96px; z-index: 3; font-family: 'Aref Ruqaa', 'Amiri', serif; font-size: 60px; line-height: 1; color: var(--gold); display: flex; align-items: baseline; gap: 16px; }
+.mj-word small { font-family: 'Amiri', serif; font-style: italic; font-size: 22px; color: var(--dim); }
+.mj-vp { position: absolute; top: 196px; bottom: 236px; inset-inline-start: 82px; width: 620px; overflow: hidden; z-index: 3; -webkit-mask-image: linear-gradient(180deg, #000 86%, transparent); mask-image: linear-gradient(180deg, #000 86%, transparent); }
+.mj-list { display: flex; flex-direction: column; gap: 4px; padding: 10px 14px; transition: transform .45s var(--e); }
+.mj-i { position: relative; display: flex; align-items: center; gap: 22px; height: 70px; padding: 0 22px; flex: none; color: var(--sand); font-size: var(--t-m); font-weight: 300; transition: color .3s var(--e); }
+.mj-ico { width: 46px; height: 46px; border-radius: 11px; flex: none; opacity: .92; } .mj-ico.mono { font-size: 11px; padding: 4px; }
+.mj-i small { font-size: var(--t-xs); color: var(--dim); }
+.mj-i::after { content: ''; position: absolute; inset-inline: 22px 24%; bottom: 4px; height: 1px; background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 0%, transparent)); transform: scaleX(0); transform-origin: left; transition: transform .4s var(--e); }
+[dir=rtl] .mj-i::after { background: linear-gradient(270deg, var(--gold), color-mix(in srgb, var(--gold) 0%, transparent)); transform-origin: right; }
+.mj-i::before { content: ''; position: absolute; inset-inline-start: 2px; width: 9px; height: 9px; background: var(--gold); transform: rotate(45deg) scale(0); transition: transform .3s var(--e); }
+.mj-i.on { color: #fff; } .mj-i.on .mj-n { color: var(--gold); }
+.mj-i.on::after { transform: scaleX(1); } .mj-i.on::before { transform: rotate(45deg) scale(1); }
+.mj-c { position: absolute; top: 168px; inset-inline-end: 150px; width: 780px; z-index: 3; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--sand); }
+.mj-clk { font-family: 'Amiri', serif; font-size: calc(178px * var(--ks)); line-height: 1.05; font-variant-numeric: tabular-nums; text-shadow: 0 6px 40px color-mix(in srgb, var(--night) 60%, transparent); }
+.mj-clk small { color: var(--gold); font-size: .3em; }
+.mj-d { font-family: 'Amiri', serif; font-size: var(--t-m); margin-top: 4px; }
+.mj-h { font-family: 'Amiri', serif; font-size: var(--t-b); color: var(--gold); margin-top: 6px; }
+.mj-g { font-family: 'Aref Ruqaa', 'Amiri', serif; font-size: calc(58px * var(--ks)); color: var(--gold); margin-top: 18px; line-height: 1.3; }
+.mj-spot { margin-top: 26px; display: flex; align-items: flex-end; gap: 22px; }
+.mj-spot.swap { animation: fadeIn .6s var(--e) both; }
+.mj-spot figure { margin: 0; width: 104px; } .mj-p { width: 104px; height: 156px; object-fit: cover; border-radius: 3px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 50%, transparent), 0 14px 30px rgba(0,0,0,.45); }
+.mj-spot figcaption { font-size: 16px; margin-top: 8px; color: var(--sand); line-height: 1.25; height: 2.5em; overflow: hidden; }
+.mj-sk { font-size: var(--t-xs); color: var(--gold); align-self: center; max-width: 220px; text-align: start; }
+.mj-spot p { font-size: var(--t-xs); color: var(--dim); max-width: 520px; }
+.mj-pr { position: absolute; bottom: 82px; inset-inline: 96px; z-index: 3; display: flex; justify-content: space-between; border-top: 1px solid color-mix(in srgb, var(--gold) 42%, transparent); padding-top: 22px; }
+.pp { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 220px; font-size: var(--t-s); color: var(--dim); }
+.pp b { font-family: 'Amiri', serif; font-weight: 400; font-size: var(--t-m); color: var(--sand); font-variant-numeric: tabular-nums; }
+.pp em { font-style: normal; font-size: var(--t-xs); color: var(--gold); }
+.pp.nx { color: var(--gold); } .pp.nx b { color: #fff; }
+.pp.nx::before { content: ''; position: absolute; top: -28px; width: 11px; height: 11px; background: var(--gold); transform: rotate(45deg); box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 80%, transparent); }
+.mj .credit { bottom: 44px; inset-inline-start: 110px; font-size: 15px; color: color-mix(in srgb, var(--sand) 55%, transparent); }
+
+[data-theme=diwan] .amb-c { inset-inline: 150px auto; top: auto; bottom: 120px; text-align: start; color: var(--sand); }  /* the photo's subject (sun, boat) stays clear; time rests on the dark water */
+[data-theme=diwan] .amb-clk { font-family: 'Amiri', serif; font-size: calc(220px * var(--ks)); }
+[data-theme=diwan] .amb-d { font-family: 'Amiri', serif; align-items: flex-start; } [data-theme=diwan] .amb-d span, [data-theme=diwan] .amb-p { color: var(--gold); }
+[data-theme=diwan] .amb-s { background: linear-gradient(0deg, color-mix(in srgb, var(--night) 80%, transparent), color-mix(in srgb, var(--night) 35%, transparent) 40%, transparent 68%); }
+[data-theme=diwan] .amb-c { text-shadow: 0 2px 30px rgba(22,12,4,.6); }

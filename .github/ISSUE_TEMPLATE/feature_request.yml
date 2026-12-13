@@ -1,0 +1,24 @@
+name: Idea or feature request
+description: Suggest something Foyer should do or look like.
+labels: [idea]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What would you like to do on your TV?
+      description: Describe the moment, not the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+  - type: checkboxes
+    id: rules
+    attributes:
+      label: Foyer's limits
+      options:
+        - label: It works without rooting the TV or changing LG system files.
+          required: true
+        - label: It does not need a computer running next to the TV.
+          required: true
