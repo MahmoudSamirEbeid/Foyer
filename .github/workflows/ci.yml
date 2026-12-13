@@ -48,3 +48,28 @@ jobs:
         run: npm run test:e2e
         env:
           CHROME: google-chrome
+
+  native:
+    name: Native app (ARM build, stand-in Qt libraries)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Zig, Qt 5.12.12 headers, moc and qmllint, and the Khronos GLES headers, each pinned by SHA-256
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/native-toolchain
+          key: native-toolchain-${{ runner.os }}-${{ hashFiles('native/toolchain.json') }}
+      - name: Toolchain
+        run: |
+          command -v 7z >/dev/null || { sudo apt-get update -q && sudo apt-get install -yq p7zip-full; }
+          node native/tools/build.mjs fetch
+      # No LG or Qt binary is in the repository: the program links against libraries generated from
+      # native/stubs/needed-symbols.txt, which gives a byte-identical result to linking against the TV's own.
+      # A Qt symbol missing from that list fails the link here.
+      - name: Build, check the ELF and lint the QML
+        run: node native/tools/build.mjs --libs stubs --lint

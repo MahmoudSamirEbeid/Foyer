@@ -6,7 +6,7 @@ This page explains what you may do with each part of this repository and why Foy
 
 | Part | Licence | Notes |
 |---|---|---|
-| Source code (`src/`, `engine/`, `app/`, `styles/`, `tools/`, `tests/`) | [Apache-2.0](../LICENSE) | Permissive, with an express patent grant; §6 keeps the project name outside the licence. Matches LG's own Enact and webOS CLI. |
+| Source code (`src/`, `engine/`, `app/`, `styles/`, `tools/`, `tests/`, `native/`) | [Apache-2.0](../LICENSE) | Permissive, with an express patent grant; §6 keeps the project name outside the licence. Matches LG's own Enact and webOS CLI. |
 | Documentation (`docs/`) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Code snippets inside the docs are also Apache-2.0. |
 | Built-in themes (`themes/`) | Apache-2.0 | They are part of Foyer's code base. |
 | Original art and community-style themes created for Foyer | CC BY 4.0, unless a file says otherwise | |
@@ -48,7 +48,22 @@ The name "Foyer" is covered by [TRADEMARKS.md](../TRADEMARKS.md). No trademark s
 | esbuild | Bundles the TV build (development only) | MIT |
 | Ajv | Cross-checks Foyer's schema validator in tests (development only) | MIT |
 
-The TV build ships no third-party JavaScript. Licences of development dependencies are checked with `npx license-checker --production=false --summary` before each release.
+The TV build ships no third-party JavaScript.
+
+### Native build (`native/`)
+
+| Part | Use | Licence | Shipped in the package? |
+|---|---|---|---|
+| Qt 5.12 (Core, Gui, Qml, Quick) | The native app links against the copies already on the TV | LGPL-3.0 | No: dynamic linking to the TV's own libraries |
+| Qt 5.12.12 headers, `moc`, `qmllint`, `qmlscene` (and Qt's ICU 56 libraries on Linux) | Build and desktop preview, downloaded by `native/tools/build.mjs` and pinned by SHA-256 | LGPL-3.0 / GPL-3.0 tools; ICU licence | No |
+| Zig | Cross-compiler (development only) | MIT | No |
+| Khronos GLES2 and KHR headers | Build only | MIT, Apache-2.0 | No |
+| Fonts | The web app's OFL fonts, converted to TrueType by `native/tools/fonts.py` | SIL OFL 1.1 | Yes, with each family's licence text. The converted files keep their family names, which is allowed because no family reserves its own name. |
+
+No LG library, header or binary is in the repository or the CI cache. CI links against stand-in libraries generated
+from `native/stubs/needed-symbols.txt`, a list of the public Qt functions Foyer calls. The result is byte-identical to
+linking against the TV's own libraries. The Luna service library is loaded at run time with `dlopen` and declared in
+Foyer's own source, so no LG header is needed. Licences of development dependencies are checked with `npx license-checker --production=false --summary` before each release.
 
 ## Checks
 
