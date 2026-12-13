@@ -30,7 +30,7 @@ import { ccHTML, ccAction, syncVolume } from './overlays/control-center.js';
 import { studioHTML, costLoop, setOpt, pickTheme, exportModal, importModal, importThemeText, importExample, downloadTheme, trial, endTrial, undoLowered } from './overlays/studio.js';
 import { settingsHTML, settingsBack, enterPage, moveStart, toggleVis, setConsole, renameModal, setName, setX, saveSettingsFile, importSettingsText, applySettingsFile } from './overlays/settings.js';
 import { titleModal, aboutModal, galleryModal, galleryStep, libraryModal } from './overlays/modals.js';
-import { enterAmb, exitAmb } from './overlays/ambient.js';
+import { enterAmb, exitAmb, stepAmb } from './overlays/ambient.js';
 import { onTV, launchApp, onRelaunch } from './platform/webos.js';
 import { resolveApps, cachedApps, WEBOS_IDS } from './services/tv-apps.js';
 import { bindLifecycle, onSleep, onWake, asleep } from './core/lifecycle.js';
@@ -281,13 +281,20 @@ export function boot() {
   setInterval(() => {
     if (asleep()) return;   /* another app or input is in front: do nothing at all */
     const bgEl = document.getElementById('bg'), calm = Date.now() - V.last > 4000; if (bgEl && bgEl.classList.contains('drift') !== calm) bgEl.classList.toggle('drift', calm);
-    const d = new Date();
-    for (const id of ['clk', 'mclk', 'tdclk']) { const c = document.getElementById(id); if (c) c.innerHTML = clockHTML(d); }
-    const mp = $('#mpr'); if (mp) mp.innerHTML = prayerStrip();
-    const tp = $('#tdpr'); if (tp) tp.innerHTML = prayerRows();
-    const pr = $('.glance.pr'); if (pr) pr.innerHTML = prayerGlance();
-    if (V.ambient) { const c = $('#amb .amb-clk'); if (c) c.innerHTML = clockHTML(d); }
-    if (d.getSeconds() < 5) tickWeather();
+    const d = new Date(), minute = Math.floor(d.getTime() / 60000);
+    /* text changes once a minute; rewriting it every tick cost a style and layout pass for nothing */
+    if (minute !== V.minute || V.screen !== V.tickScreen) {
+      V.minute = minute; V.tickScreen = V.screen;
+      for (const id of ['clk', 'mclk', 'tdclk']) { const c = document.getElementById(id); if (c) c.innerHTML = clockHTML(d); }
+      const mp = $('#mpr'); if (mp) mp.innerHTML = prayerStrip();
+      const tp = $('#tdpr'); if (tp) tp.innerHTML = prayerRows();
+      const pr = $('.glance.pr'); if (pr) pr.innerHTML = prayerGlance();
+      if (V.ambient) { const c = $('#amb .amb-clk'); if (c) c.innerHTML = clockHTML(d); }
+      tickWeather();
+    }
+    /* Ambient changes photo every 90 s; each photo drifts once (24 s) and then rests */
+    if (V.ambient && Date.now() - (V.ambAt || 0) > 90000) { if (V.ambAt) stepAmb(1); V.ambAt = Date.now(); }
+    if (!V.ambient) V.ambAt = 0;
     if (!V.ambient && !V.picOnly && !V.overlay && !V.modal && V.screen === 'home' && Date.now() - V.last > 120000) enterAmb();
   }, 5000);
   const loaded = () => { document.getElementById('stage').focus({ preventScroll: true }); glass(); };

@@ -33,7 +33,9 @@ body.tvmode #tv { cursor: none; } body.tvmode #tv.pointer { cursor: default; }
 #bg { position: absolute; inset: 0; overflow: hidden; background: #000; }
 #bg .bgl { position: absolute; inset: 0; background: #000 center / cover no-repeat; opacity: 0; transition: opacity .5s var(--e); will-change: opacity; }
 #bg .bgl.on { opacity: 1; }
-[data-motion=full] #bg .bgl { animation: kb 46s ease-in-out infinite alternate; animation-play-state: paused; }
+/* One slow pass, then still: on the reference TV an endless drift kept the compositor at ~90% of a core while idle
+   (measured: 91.5% → 1.5% of a core without it). */
+[data-motion=full] #bg .bgl { animation: kb 30s ease-in-out 1 both; animation-play-state: paused; }
 [data-motion=full] #bg.drift .bgl.on { animation-play-state: running; }
 @keyframes kb { from { transform: scale(1); } to { transform: scale(1.06) translate(-.8%, -.6%); } }
 #bg .scrim { position: absolute; inset: 0; transition: opacity .5s var(--e); }
@@ -200,7 +202,7 @@ body.tvmode #tv { cursor: none; } body.tvmode #tv.pointer { cursor: default; }
 #amb.show { opacity: 1; pointer-events: auto; }
 .amb-l { position: absolute; inset: -3%; background: center / cover no-repeat; opacity: 0; transition: opacity 1.3s var(--e); }
 .amb-l.on { opacity: 1; }
-[data-motion=full] .amb-l { animation: kb 34s ease-in-out infinite alternate; }
+[data-motion=full] .amb-l { animation: kb 24s ease-out 1 both; }   /* one pass per photo, then still (see #bg) */
 .amb-s { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.6), transparent 45%), linear-gradient(90deg, rgba(0,0,0,.35), transparent 50%); }
 .amb-c { position: absolute; inset-inline-start: 96px; bottom: 96px; }
 .amb-clk { font-size: calc(120px * var(--ks)); font-weight: 300; line-height: 1; font-variant-numeric: tabular-nums; }
