@@ -27,6 +27,8 @@ export const WEBOS_IDS = {
 };
 
 const KEY = 'foyer.tv.apps';
+/* A Home-button helper, if the owner installed one. Foyer never installs it. */
+export const HELPER_IDS = ['io.github.theogal.homehelper'];
 const exists = id => luna('luna://com.webos.applicationManager/getAppLoadStatus', { appId: id }, 3000).then(r => !!r.exist, () => null);
 
 /* { packId: webosId | null } from the last check, or {} */
@@ -42,9 +44,14 @@ export async function resolveApps(apps) {
     map[a.id] = null;
     for (const id of ids) { const e = await exists(id); if (e) { map[a.id] = id; break; } if (e === null) { map[a.id] = undefined; break; } }
   }
+  map.$helper = false;
+  for (const id of HELPER_IDS) { const e = await exists(id); if (e !== false) { map.$helper = e && id; break; } }
   try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), map })); } catch { /* storage full: ask again next time */ }
   return map;
 }
+
+/* Is a Home-button helper installed? true off the TV (the preview shows every tile), false until the TV says so. */
+export const hasHelper = () => !onTV() || !!cachedApps().$helper;
 
 /* The TV's inputs: [{ port: 'HDMI 1', id: 'HDMI_1', label, connected, appId }] */
 export async function tvInputs() {

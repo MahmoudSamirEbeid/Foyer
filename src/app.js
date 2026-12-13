@@ -26,7 +26,7 @@ import { gameCenter, swapGameCenter } from './screens/game-center.js';
 import { todayHTML, readerModal, setFeed, prayerRows } from './screens/today.js';
 import { prayerGlance } from './screens/mirage.js';
 import { prayerStrip } from './screens/diwan.js';
-import { ccHTML, ccAction } from './overlays/control-center.js';
+import { ccHTML, ccAction, syncVolume } from './overlays/control-center.js';
 import { studioHTML, costLoop, setOpt, pickTheme, exportModal, importModal, importThemeText, importExample, downloadTheme, trial, endTrial, undoLowered } from './overlays/studio.js';
 import { settingsHTML, settingsBack, enterPage, moveStart, toggleVis, setConsole, renameModal, setName, setX, saveSettingsFile, importSettingsText, applySettingsFile } from './overlays/settings.js';
 import { titleModal, aboutModal, galleryModal, galleryStep, libraryModal } from './overlays/modals.js';
@@ -97,7 +97,7 @@ export function openOv(kind) {
   if (V.overlay === kind) return closeOv();
   V.modal = null; $('#md').innerHTML = '';
   if (V.overlay) V.ovStack.push({ kind: V.overlay, focus: V.focus?.id }); else V.ret = V.focus?.id;
-  V.overlay = kind; drawOv(); requestAnimationFrame(glass); focusDefault(); if (kind === 'studio') costLoop();
+  V.overlay = kind; drawOv(); requestAnimationFrame(glass); focusDefault(); if (kind === 'studio') costLoop(); if (kind === 'cc') syncVolume();
 }
 export function closeOv() {
   V.moving = null;

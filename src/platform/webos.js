@@ -49,6 +49,12 @@ export function deviceInfo() {
 }
 
 /* Leave Foyer: the TV returns to whatever was in front before (usually LG Home) */
+/* Volume and mute. Measured on the reference TV: a developer app may read and set both. */
+const AU = 'luna://com.webos.audio';
+export const getVolume = () => luna(`${AU}/getVolume`, {}, 3000).then(r => { const v = r.volumeStatus || r; return { volume: +v.volume || 0, muted: !!(v.muteStatus ?? v.muted) }; });
+export const setVolume = volume => luna(`${AU}/setVolume`, { volume }, 3000);
+export const setMuted = muted => luna(`${AU}/setMuted`, { muted: !!muted }, 3000);
+
 export function exitApp() { try { window.close(); } catch { /* nothing to close in a browser */ } }
 
 /* Relaunch while running (Foyer's tile pressed again, or the Home helper later): no reload, just this event */

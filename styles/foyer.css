@@ -131,7 +131,7 @@ body.tvmode #tv { cursor: none; } body.tvmode #tv.pointer { cursor: default; }
 .cc-vol > i svg { width: 38px; height: 38px; display: block; } .cc-vol .lab { font-size: var(--t-s); width: 120px; }
 .cc-vol .bar { flex: 1; height: 14px; border-radius: 7px; background: rgba(255,255,255,.22); overflow: hidden; } .cc-vol .bar i { display: block; height: 100%; background: currentColor; border-radius: inherit; }
 .cc-vol b { width: 56px; text-align: end; font-weight: 500; font-variant-numeric: tabular-nums; }
-.cc-vol.on { background: #fff; color: #000; transform: scale(1.03); }
+.cc-vol.on { background: #fff; color: #000; transform: scale(1.03); } .cc-vol.on .bar { background: rgba(0,0,0,.14); }
 .cc-g { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .cc-t { height: 116px; border-radius: 30px; background: rgba(255,255,255,.12); display: flex; align-items: center; gap: 18px; padding: 0 24px; transition: transform .2s var(--e), background-color .2s; }
 .cc-t.wide { grid-column: span 2; }

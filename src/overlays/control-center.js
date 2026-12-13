@@ -1,5 +1,5 @@
 /* Control Center: volume, sound output, inputs, the LG settings Foyer can reach, "show only the picture",
-   interface sounds, Theme Studio and Settings. Actions are simulated. */
+   interface sounds, Theme Studio and Settings. On the TV, volume and mute are the TV's own; the rest are simulated. */
 import { $ } from '../core/dom.js';
 import { S, V, save } from '../core/state.js';
 import { L, t } from '../core/i18n.js';
@@ -12,6 +12,8 @@ import { C } from '../services/catalogue.js';
 import { I } from '../ui/icons.js';
 import { caps } from '../ui/reality.js';
 import { inputLabel } from '../ui/inputs.js';
+import { hasHelper } from '../services/tv-apps.js';
+import { onTV, getVolume, setVolume, setMuted } from '../platform/webos.js';
 import { picOn } from '../app.js';
 
 export function ccHTML() {
@@ -31,20 +33,35 @@ export function ccHTML() {
       ${ic('cc-snd', I.note, t('sounds'), S.sounds ? t('on') : t('off'), 'cc:sounds', 'sounds')}
       ${ic('cc-st', I.brush, t('studio'), '', 'studio', 'theme')}
       ${ic('cc-set', I.gear, t('settings'), '', 'settings', 'appsettings')}
-      ${ic('cc-lg', I.home, t('restore'), t('restoreSub'), 'cc:restore', 'restore', 'wide')}
+      ${hasHelper() ? ic('cc-lg', I.home, t('restore'), t('restoreSub'), 'cc:restore', 'restore', 'wide') : ''}
     </div>
   </div>`;
 }
 
 /* The volume slider takes left/right while focused */
-export function slide(d) { V.vol = Math.max(0, Math.min(100, V.vol + d * 2)); V.mute = false; const s = $('#cc-vol'); if (s) { $('.bar i', s).style.width = V.vol + '%'; $('b', s).textContent = N(V.vol); } }
+let volTimer = 0;
+export function slide(d) {
+  const wasMuted = V.mute;
+  V.vol = Math.max(0, Math.min(100, V.vol + d * (onTV() ? 1 : 2))); V.mute = false; paintVol();
+  if (!onTV()) return;
+  clearTimeout(volTimer);   /* holding the key sends one request when it settles, not one per step */
+  volTimer = setTimeout(() => { setVolume(V.vol).catch(failed); if (wasMuted) setMuted(false).catch(() => {}); }, 120);
+}
+function paintVol() { const s = $('#cc-vol'); if (!s) return; $('.bar i', s).style.width = V.vol + '%'; $('b', s).textContent = N(V.vol); $('i', s).innerHTML = V.mute ? I.mute : I.speaker; }
+const failed = () => toast(t('openFailed'), '', 'volume');
+
+/* The TV's real volume, read each time Control Center opens */
+export function syncVolume() {
+  if (!onTV()) return;
+  getVolume().then(({ volume, muted }) => { V.vol = volume; V.mute = muted; paintVol(); }, () => {});
+}
 
 /* Redraw the sheet in place, focus on the same tile */
 function redraw(id) { $('#ov').innerHTML = ccHTML(); caps($('#ov')); glass(); setFocus(document.getElementById(id), { silent: 1, keep: 1 }); }
 
 /* cc:<v> actions; mute and sounds redraw the sheet in place, the rest explain what would happen on the TV */
 export function ccAction(v, el) {
-  if (v === 'mute') { V.mute = !V.mute; return redraw(el?.id); }
+  if (v === 'mute') { V.mute = !V.mute; if (onTV()) setMuted(V.mute).catch(failed); return redraw(el?.id); }
   if (v === 'sounds') { S.sounds = !S.sounds; save(); redraw(el?.id); return sound('ok'); }
   if (v === 'piconly') return picOn();
   const M = { output: ['Sound output', 'مخرج الصوت', 'output'], picture: ['Opening LG picture settings', 'فتح إعدادات الصورة في LG', 'picture'], sleep: ['Sleep timer', 'مؤقت النوم', 'sleep'], screenoff: ['Screen off, sound stays on', 'إطفاء الشاشة مع بقاء الصوت', 'screenoff'], restore: ['Home now opens LG Home', 'زر الرئيسية يفتح واجهة LG الآن', 'restore'] }[v];
