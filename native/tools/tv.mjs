@@ -58,7 +58,7 @@ async function main() {
   } else if (cmd === 'log') {
     console.log(log(+rest[0] || 40));
   } else if (cmd === 'mem') {
-    console.log(sh(`for p in $(pidof foyer); do echo "pid $p"; grep -E 'VmRSS|VmSwap|VmHWM|Threads' /proc/$p/status | tr -s ' \\t' ' '; awk '{print "cpu ticks user " $14 " system " $15}' /proc/$p/stat; done; grep -E 'MemAvailable|SwapFree' /proc/meminfo | tr -s ' '`));
+    console.log(sh(`for p in $(pidof foyer); do echo "pid $p $(tr '\\0' ' ' < /proc/$p/cmdline | sed 's|.*/bin/||' | cut -c1-60)"; grep -E 'VmRSS|RssAnon|RssFile|VmSwap|VmHWM|Threads' /proc/$p/status | tr -s ' \\t' ' '; awk '{print "cpu ticks user " $14 " system " $15}' /proc/$p/stat; done; grep -E 'MemAvailable|SwapFree' /proc/meminfo | tr -s ' '`));
   } else if (cmd === 'pull') {
     const [name, out] = rest;
     if (!name || !out || /[^\w.-]/.test(name)) throw new Error('pull NAME FILE, NAME a plain file name in the data folder');

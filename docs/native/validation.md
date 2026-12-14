@@ -30,7 +30,8 @@ The table gives the median of the three runs.
 | Foyer web 0.3.0 | 133.5 MB | 402.5 MB | web engine 92.0 MB in all (54.8 MB with LG Home only, so about +37 MB for Foyer) | 0.3% | 14.6% | not measured |
 | Native proof of concept | measured earlier: see `docs/native/architecture.md` | | 40.7 MB | 0.0% | | 1.08 s |
 | Native 0.4.0, Premiere Home | 141.3 MB | 419.7 MB | 32.7 MB (+2.2 MB swapped) | 0.0% | 16.6% | 1.71 s to the first frame (median of 5) |
-| Native with the Home helper (if approved) | not measured | not measured | not measured | not measured | not measured | not measured |
+| Native 0.5.0 plus the helper's read-only observer | not measured | not measured | Foyer as above; helper 2.4–2.6 MB, of which 0.1 MB its own (6.4 MB at start) | helper 0.008% | not measured | as native 0.5.0 |
+| Native with the helper relaying Home (needs approval) | not measured | not measured | not measured | not measured | not measured | not measured |
 
 How to read it:
 
@@ -45,13 +46,16 @@ How to read it:
 
 ## Checklist
 
-Results are from native 0.4.0 on 13–14 Dec 2026 unless a row says otherwise.
+Results are from native 0.4.0 on 13–14 Dec 2026 unless a row says otherwise. Native 0.5.0 (14 Dec 2026) adds the
+Home key inside Foyer, Ambient Mode and the helper's observer; its rows say so.
 
 | Area | Procedure | Passes when | Result |
 |---|---|---|---|
-| Cold launch | Close Foyer, launch it 5 times from the app list | Median ≤ 1.3 s to a finished Home; the view is restored | **Fails the budget.** First frame 1415, 1622, 1705, 1725 and 1820 ms on five cold launches (median 1705 ms; the proof of concept took 1.08 s). The marks show where: Qt's libraries are loaded and linked before `main` (415–711 ms), the theme's QML is built by 1.07–1.39 s, and the first frame follows about 0.4 s later. The backdrop photo appears about 0.8 s after the first frame. View restored: yes. Not yet measured from the app list with a camera. |
+| Cold launch | Close Foyer, launch it 5 times from the app list | Median ≤ 1.3 s to a finished Home; the view is restored | **Fails the budget.** 0.5.0: first frame 1526, 1562, 1569, 1661 and 1837 ms (the last two were the first launch after a reinstall). 0.4.0: first frame 1415, 1622, 1705, 1725 and 1820 ms on five cold launches (median 1705 ms; the proof of concept took 1.08 s). The marks show where: Qt's libraries are loaded and linked before `main` (415–711 ms), the theme's QML is built by 1.07–1.39 s, and the first frame follows about 0.4 s later. The backdrop photo appears about 0.8 s after the first frame. View restored: yes. Not yet measured from the app list with a camera. |
 | Lifecycle | Launch an app from Foyer, press Back, then Home | Foyer returns to the same row and item; the log shows `close` and the state saved before exit | **Partly measured.** When another app launches, SAM closes Foyer at once (`memoryReclaim`); the log shows `close`, "state saved, exiting" and exit 0; the next launch restores the row and item. Back and Home from a launched app: not measured. |
 | State restoration | Change theme, language and row; close Foyer; open it | All three are restored | **Partly measured.** Row and focused item: restored. Theme is saved when it changes; its restore after a cold start and the language: not measured. |
+| Home key inside Foyer (Stage 1) | Home on the remote's input device while Foyer is in front; then three quick presses | Foyer stays in front and goes to the top of Home; three presses open LG Home | **Passes (0.5.0, injected on the remote's own device).** Foyer stayed active and LG Home did not open; three presses 0.4 s apart opened LG Home. A real remote press and a long press: not measured. |
+| Ambient Mode (Stage 2) | No input for 3 minutes with Foyer in front | Foyer's Ambient Mode instead of LG's screensaver; Back returns to the same row | **Passes (0.5.0).** The TV asked at 3 min 13 s, Foyer held its saver back and showed Ambient Mode 23 ms later; Back returned to the focused row. 65 s windows: drifting pictures 60 fps, worst frame 29.9 ms, 11.2% of one core; still pictures (after 5 minutes) 0.45% of one core, one 113 ms frame at each picture change. Resident 47.6–54.2 MB. The first run failed (Foyer not seen as active after a reopen) and was fixed. Hours-long hold: not measured. |
 | Standby and wake | Standby with Foyer in front, wake after 1 min, 10 min and 1 h (Quick Start+ on and off) | Foyer or the last input returns; the remote works; no LG Home flash; no stuck process | not measured (needs the owner's remote) |
 | Cold boot | Unplug for 30 s, power on | The TV behaves as today (LG Home or the last input); nothing of Foyer is left running | not measured |
 | Input latency | Video of 20 arrow presses | Response within 2 frames (33 ms) of the press on screen | **In-app only.** Key to the next drawn frame, median: Premiere 14–24 ms, Arena 24.7 ms, Mirage 19.3 ms, Diwan 8.2 ms (6–43 presses each). The camera test: not measured. |

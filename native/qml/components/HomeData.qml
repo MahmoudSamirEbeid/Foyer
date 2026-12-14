@@ -66,6 +66,26 @@ Item {
         return k ? lib.A.photos[k] : null;
     }
     function photoNamed(key) { return packOk && lib.A.photos[key] ? lib.A.photos[key] : null }
+    // Ambient Mode's pictures for the theme's ambient source, as the web build picks them: Premiere's featured
+    // titles, Arena's games, Diwan's Egyptian photographs, otherwise the photographs of this part of the day first.
+    // [{ src, caption, x }], where x is the title or game (for its logo) and null for a photograph.
+    function ambient(source, preset) {
+        if (!packOk) return [];
+        var has = function (i) { return i.src !== "" };
+        if (source === "featured-titles") return lib.C.FEATURED.map(function (k) {
+            var x = lib.A.titles[k]; return { src: x.backdrop || x.still || "", caption: ttl(x), x: x };
+        }).filter(has);
+        if (source === "game-heroes") return lib.C.GAMES.map(function (k) {
+            var g = lib.A.games[k]; return { src: g.hero || g.cover || "", caption: g.name, x: g };
+        }).filter(has);
+        var mine = preset === "diwan" ? ["felucca", "luxor", "cairodawn", "zamalek", "siwa", "sinai", "deltanight", "cairospace"].filter(function (k) { return lib.A.photos[k] }) : [];
+        var first = mine.length ? mine : (lib.C.PHOTOS[foyer.clock.daypart] || []);
+        var keys = first.concat(mine.length ? [] : Object.keys(lib.A.photos).filter(function (k) { return first.indexOf(k) < 0 }));
+        return keys.filter(function (k) { return lib.A.photos[k] }).map(function (k) {
+            var p = lib.A.photos[k];
+            return { src: p.full || "", caption: [p.title, p.credit, p.licence].filter(function (s) { return !!s }).join(" · "), x: null };
+        }).filter(has);
+    }
 
     // ---- the TV -----------------------------------------------------------------------------------------------
     // The installed apps: the pack's apps first, in its order (as the web build lists them), then the TV's others in

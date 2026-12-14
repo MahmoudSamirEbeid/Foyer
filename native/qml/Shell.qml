@@ -19,16 +19,19 @@ FocusScope {
 
     // Each theme's Home may set its own scrim ({ side, bottom, top, color }), Ken Burns drift and drift length
     readonly property var homeScrim: home.item && home.item.scrim ? home.item.scrim : null
+    // In Ambient Mode the backdrop shows Ambient's pictures, with a lighter scrim, a slow drift and the theme's colour
+    readonly property bool ambientPicture: ambient && ambientItem !== null
     Backdrop {
         id: backdrop
         anchors.fill: parent
-        source: home.item ? home.item.backdrop : ""
-        kenBurns: shell.motion && shell.tk.motion.profile === "full" && !(home.item && home.item.kenBurns === false)
-        driftMs: home.item && home.item.driftMs ? home.item.driftMs : 20000
+        source: shell.ambientPicture ? shell.ambientItem.src : home.item ? home.item.backdrop : ""
+        kenBurns: shell.ambient ? shell.motion && shell.ambientDrift : shell.motion && shell.tk.motion.profile === "full" && !(home.item && home.item.kenBurns === false)
+        driftMs: shell.ambient ? 60000 : home.item && home.item.driftMs ? home.item.driftMs : 20000
+        fadeMs: shell.ambient ? 1300 : 500
         mirrored: shell.rtl
-        sideRamp: shell.homeScrim ? shell.homeScrim.side : Qt.vector4d(0.86, 0.55, 0.32, 0.62)
-        bottomRamp: shell.homeScrim ? shell.homeScrim.bottom : Qt.vector4d(0.94, 0.50, 0.30, 0.52)
-        topRamp: shell.homeScrim ? shell.homeScrim.top : Qt.vector4d(0.70, 0.35, 0.14, 0.30)
+        sideRamp: shell.ambient ? Qt.vector4d(0.50, 0.22, 0.25, 0.50) : shell.homeScrim ? shell.homeScrim.side : Qt.vector4d(0.86, 0.55, 0.32, 0.62)
+        bottomRamp: shell.ambient ? Qt.vector4d(0.70, 0.30, 0.22, 0.45) : shell.homeScrim ? shell.homeScrim.bottom : Qt.vector4d(0.94, 0.50, 0.30, 0.52)
+        topRamp: shell.ambient ? Qt.vector4d(0.30, 0.10, 0.10, 0.25) : shell.homeScrim ? shell.homeScrim.top : Qt.vector4d(0.70, 0.35, 0.14, 0.30)
         scrimColor: shell.homeScrim && shell.homeScrim.color ? shell.homeScrim.color : "#000000"
         glass: !!(home.item && home.item.usesGlass)   // the blurred copy is decoded only for a Home that draws glass
     }
@@ -42,6 +45,10 @@ FocusScope {
         id: home
         anchors.fill: parent
         focus: true
+        // hidden, not unloaded, in Ambient Mode, so that leaving it is immediate
+        opacity: shell.ambient ? 0 : 1
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: 600; easing.type: Easing.Bezier; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] } }
         source: "themes/" + (shell.homes[shell.preset] || "PremiereHome") + ".qml"
         onLoaded: {
             if (foyer.store.view[shell.viewKey]) item.restoreView(foyer.store.view[shell.viewKey])
@@ -60,11 +67,80 @@ FocusScope {
 
     // Positions are anchors, not x, so that the whole screen mirrors in Arabic
     TopBar { anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 96; anchors.rightMargin: 96; y: 44; height: 92
-        visible: !(home.item && home.item.ownClock)   // Mirage and Diwan set their own clock
-        opacity: home.item && home.item.deep ? 0 : 1
+        visible: !(home.item && home.item.ownClock) && opacity > 0   // Mirage and Diwan set their own clock
+        opacity: shell.ambient || (home.item && home.item.deep) ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: 350; easing.type: Easing.Bezier; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] } } }
 
     property alias homeItem: home.item
+
+    // ---- Ambient Mode (Stage 2) ------------------------------------------------------------------------------------
+    // Foyer's own screensaver. It starts when the TV is about to start its screensaver and Foyer holds the TV's back
+    // (ScreenSaver.cpp decides, and answers the TV), or after the theme's idle minutes in Foyer, whichever comes first.
+    // Turned off with the setting ambient: "off"; the TV's own screensaver then applies.
+    readonly property var ambientTok: {
+        var a = foyer.theme.ambient || {};
+        return { source: a.source || "daypart-photos", clock: a.clock || "start-bottom", idleMinutes: a.idleMinutes > 0 ? a.idleMinutes : 10,
+                 driftMinutes: a.driftMinutes >= 0 ? a.driftMinutes : 5 };
+    }
+    property bool ambient: false
+    // The pictures drift slowly for the first minutes, while someone may be looking. After that they stay still and
+    // only cross-fade once a minute: a drifting picture redraws the screen 60 times a second (measured on the TV:
+    // about 11% of one core), a still one only when something changes.
+    property bool ambientDrift: true
+    property double ambientSince: 0
+    property var ambientItems: []
+    property int ambientIndex: 0
+    readonly property var ambientItem: ambient && ambientItems.length ? ambientItems[ambientIndex % ambientItems.length] : null
+    HomeData { id: shellData }
+    Binding { target: foyer.screenSaver; property: "hold"; value: foyer.store.settings.ambient !== "off" }
+    function enterAmbient(why) {
+        if (ambient || foyer.store.settings.ambient === "off") return;
+        ambientItems = shellData.ambient(ambientTok.source, preset);
+        ambientIndex = 0;
+        ambientSince = Date.now();
+        ambientDrift = ambientTok.driftMinutes > 0;
+        ambient = true;
+        ambientLayer.forceActiveFocus();
+        foyer.host.note("ambient on (" + why + "), " + ambientItems.length + " pictures");
+    }
+    function ambientStep(dir) { if (ambientItems.length) ambientIndex = (ambientIndex + dir + ambientItems.length) % ambientItems.length; }
+    function leaveAmbient(why) {
+        if (!ambient) return;
+        ambient = false;
+        ambientItems = [];
+        if (home.item) home.item.forceActiveFocus();
+        foyer.host.note("ambient off (" + why + ")");
+    }
+    Connections {
+        target: foyer.screenSaver; ignoreUnknownSignals: true
+        onRequested: if (held) shell.enterAmbient("tv")
+        onActivity: if (!key) shell.leaveAmbient("pointer")
+    }
+    Timer {   // Foyer's own idle time
+        interval: 30000; repeat: true
+        running: !shell.ambient && foyer.screenSaver.hold
+        onTriggered: if (Qt.application.state === Qt.ApplicationActive && foyer.screenSaver.idleMs() > shell.ambientTok.idleMinutes * 60000) shell.enterAmbient("idle")
+    }
+    Timer {   // a new picture every minute
+        interval: 60000; repeat: true
+        running: shell.ambient && shell.ambientItems.length > 1
+        onTriggered: {
+            if (shell.ambientDrift && Date.now() - shell.ambientSince >= shell.ambientTok.driftMinutes * 60000) shell.ambientDrift = false;
+            shell.ambientIndex = (shell.ambientIndex + 1) % shell.ambientItems.length;
+        }
+    }
+    Ambient {
+        id: ambientLayer
+        anchors.fill: parent
+        visible: opacity > 0
+        opacity: shell.ambient ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: 600 } }
+        backdrop: backdrop
+        item: shell.ambientItem
+        clock: shell.ambientTok.clock || "start-bottom"
+        onLeave: shell.leaveAmbient(why)
+        onStep: shell.ambientStep(dir)
+    }
 
     // Short messages ("The TV did not open it"), bottom centre, gone after four seconds
     Rectangle {
@@ -89,7 +165,7 @@ FocusScope {
     Connections { target: foyer.lifecycle; onClosing: shell.saveView() }
     Connections { target: Qt.application; onStateChanged: {
         if (foyer.host.dev) foyer.host.note("app state " + Qt.application.state);
-        if (Qt.application.state !== Qt.ApplicationActive) shell.saveView();
+        if (Qt.application.state !== Qt.ApplicationActive) { shell.saveView(); shell.leaveAmbient("inactive"); }
     } }
 
     // Development packages: a relaunch with {"dev": "down,right,wait:500,shot:apps,fstart,right,right,fstop"} plays
@@ -99,6 +175,7 @@ FocusScope {
         target: foyer.host; ignoreUnknownSignals: true
         onLaunchParamsChanged: {
             var p = foyer.host.launchParams;
+            if (p.from === "home-button") { shell.leaveAmbient("home"); shell.toTop(); }   // the Home-button helper
             if (p.theme) shell.useTheme(String(p.theme));
             if (foyer.host.dev && p.dev) shell.devRun(String(p.dev), String(p.tag || ""));
         }
@@ -137,6 +214,13 @@ FocusScope {
                 foyer.probe.run(files, +a || 0);
             }
             else if (c === "gap") { gap = 0; devNext.keyGap = +a || 350; }
+            // a key through the TV's own input path (Probe.injectKey): home, back or an evdev code
+            else if (c === "ikey") { foyer.probe.injectKey(({ home: 773, back: 412 })[a] || +a || 0); gap = devNext.keyGap; }
+            else if (c === "ambient") { shell.enterAmbient("dev"); if (a === "still") shell.ambientDrift = false; gap = 1500; }
+            // the Home-button helper's read-only observer (HomeHelper.cpp), for a number of seconds; "helperstop" ends it
+            else if (c === "helper") foyer.host.note("helper observe " + foyer.homeHelper.observe(+a || 600) + " " + foyer.homeHelper.running());
+            else if (c === "helperstop") foyer.homeHelper.stop();
+            else if (c === "idle") foyer.host.note("idle " + Math.round(foyer.screenSaver.idleMs()) + " ms, screensaver " + foyer.screenSaver.state + ", requests " + foyer.screenSaver.requests + ", ambient " + shell.ambient);
             else if (c === "theme") { shell.useTheme(a); gap = 2500; }
             devNext.interval = keys[c] !== undefined ? devNext.keyGap : gap;
             devNext.restart();
@@ -147,7 +231,29 @@ FocusScope {
     // Back goes up a level inside Home. Five presses within three seconds at the top level close Foyer: a way out
     // that always works, whatever state the screen is in.
     property var backTimes: []
+    // Home inside Foyer (Stage 1, main.qml claims the key for Foyer's window): back to the top of Home. Three presses
+    // within two seconds open LG's Home, the same way out the Home-button helper keeps.
+    readonly property var homeKeys: [Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_Meta, Qt.Key_HomePage, Qt.Key_Home]
+    property var homeTimes: []
+    function homeKey() {
+        var now = Date.now(), recent = homeTimes.filter(function (t) { return now - t < 2000; });
+        recent.push(now);
+        homeTimes = recent;
+        if (recent.length >= 3) {
+            homeTimes = [];
+            saveView();
+            // the Home-button helper would bring Foyer straight back, so it stops first (relay mode only)
+            if (foyer.homeHelper.running().indexOf("relay") >= 0) foyer.homeHelper.stop();
+            foyer.host.note("home x3: opening LG Home");
+            foyer.apps.launch("com.webos.app.home");
+            return;
+        }
+        toTop();
+    }
+    function toTop() { for (var i = 0; i < 8 && home.item && home.item.back(); i++) {} }
     Keys.onPressed: {
+        if (foyer.host.dev) foyer.host.note("key 0x" + event.key.toString(16) + " scan " + event.nativeScanCode);
+        if (homeKeys.indexOf(event.key) >= 0) { event.accepted = true; homeKey(); return; }
         if (event.key !== backKey && event.key !== Qt.Key_Escape && event.key !== Qt.Key_Back) return;
         event.accepted = true;
         if (home.item && home.item.back()) { backTimes = []; return; }

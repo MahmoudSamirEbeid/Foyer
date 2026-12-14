@@ -21,7 +21,19 @@ QtObject {
         function quit(why) { console.log("quit: " + why) }
     }
     property QtObject frames: QtObject { property bool running: false; function start() {} function stop() { return {} } function now() { return 0 } function input() {} }
-    property QtObject probe: QtObject { function run(files, ms) { console.log("probe " + files) } }
+    property QtObject probe: QtObject { function run(files, ms) { console.log("probe " + files) } function injectKey(code) { console.log("inject " + code) } }
+    // The TV's screensaver question never comes on the desktop; Ambient Mode starts after the theme's idle minutes,
+    // or with the dev step "ambient".
+    property QtObject homeHelper: QtObject { function running() { return "" } function observe(s) { return false } function stop() {} }
+    property QtObject screenSaver: QtObject {
+        property bool hold: false
+        property string state: "unavailable"
+        property int requests: 0
+        property double since: Date.now()
+        signal requested(bool held)
+        signal activity(bool key)
+        function idleMs() { return Date.now() - since }
+    }
     property QtObject lifecycle: QtObject { signal closing(string reason); signal relaunched(var params) }
     property QtObject store: QtObject {
         property var settings: ({ motion: Mock.config.motion, theme: root.preset, lang: root.lang, digits: root.digits })
@@ -34,6 +46,7 @@ QtObject {
         property string preset: root.preset
         property string id: root.preset
         property var tokens: Mock.themes[root.preset].tokens
+        property var ambient: Mock.themes[root.preset].ambient || ({})
         property var current: Mock.themes[root.preset]
         function select(p) { console.log("theme " + p) }
         signal changed()

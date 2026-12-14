@@ -1,6 +1,6 @@
 {
   "id": "io.github.mahmoudsamirebeid.foyernative",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "vendor": "Foyer contributors",
   "type": "native",
   "main": "bin/foyer",

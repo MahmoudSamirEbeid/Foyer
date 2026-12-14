@@ -8,6 +8,10 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QTimer>
+#include <cerrno>
+#include <cstring>
+#include <fcntl.h>
+#include <linux/input.h>
 #include <unistd.h>
 
 namespace {
@@ -82,4 +86,36 @@ void Probe::run(const QStringList &files, int watchMs)
             [](bool ok, const QJsonObject &p) { logReply(QStringLiteral("lifeEvent"), ok, p); });
         QTimer::singleShot(watchMs, [id] { LunaBus::instance()->cancel(id); Host::log(QStringLiteral("probe life events stopped")); });
     }
+}
+
+void Probe::injectKey(int code)
+{
+    if (!m_enabled || code <= 0 || code > 0xfff) return;   // LG's kernel has codes above KEY_MAX (Home is 773)
+    static_assert(sizeof(input_event) == 16, "the TV's kernel reads 16-byte input events");
+    QString path, names;
+    for (const QString &e : QDir(QStringLiteral("/sys/class/input")).entryList({ QStringLiteral("event*") })) {
+        QFile n(QStringLiteral("/sys/class/input/") + e + QStringLiteral("/device/name"));
+        if (!n.open(QIODevice::ReadOnly)) continue;
+        const QString name = QString::fromUtf8(n.readAll()).trimmed();
+        names += e + QLatin1Char('=') + name + QStringLiteral("; ");
+        if (name == QLatin1String("LGE M-RCU - Builtin [0]")) path = QStringLiteral("/dev/input/") + e;
+    }
+    Host::log(QStringLiteral("inject: devices ") + names);
+    if (path.isEmpty()) { Host::log(QStringLiteral("inject: no Magic Remote device")); return; }
+    const int fd = ::open(path.toUtf8().constData(), O_WRONLY | O_NONBLOCK | O_CLOEXEC);
+    if (fd < 0) { Host::log(QStringLiteral("inject: open %1 failed: %2").arg(path, QString::fromLocal8Bit(std::strerror(errno)))); return; }
+    auto put = [fd, code](int value) {
+        input_event ev[2];
+        std::memset(ev, 0, sizeof ev);
+        ev[0].type = EV_KEY; ev[0].code = quint16(code); ev[0].value = value;
+        ev[1].type = EV_SYN; ev[1].code = SYN_REPORT;
+        return ::write(fd, ev, sizeof ev) == ssize_t(sizeof ev);
+    };
+    const bool down = put(1);
+    // A short tap, as a person presses it; the release always follows, even if the press failed
+    QTimer::singleShot(100, this, [fd, put, code, path, down] {
+        const bool up = put(0);
+        ::close(fd);
+        Host::log(QStringLiteral("inject: key %1 on %2: press %3, release %4").arg(code).arg(path).arg(down ? QStringLiteral("ok") : QStringLiteral("FAILED"), up ? QStringLiteral("ok") : QStringLiteral("FAILED")));
+    });
 }

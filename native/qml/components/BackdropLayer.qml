@@ -24,6 +24,9 @@ Image {
     NumberAnimation { id: drift; target: layer; property: "scale"; from: 1.0; to: 1.06; duration: layer.driftMs; easing.type: Easing.OutSine }
 
     onStatusChanged: if (status === Image.Ready) ready()
+    // A faded-out layer stops drifting: its scale would keep the screen redrawing for the rest of the drift although
+    // nothing visible changes (measured on the TV in Ambient Mode: about 11 s of needless frames after each change).
+    onOpacityChanged: if (opacity === 0) drift.stop()
     function start(kenBurns) {
         drift.stop();
         scale = 1.0;

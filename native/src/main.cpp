@@ -14,6 +14,8 @@
 #include "platform/LunaBus.h"
 #include "system/Apps.h"
 #include "system/Probe.h"
+#include "system/HomeHelper.h"
+#include "system/ScreenSaver.h"
 #include "system/Tv.h"
 
 #include <QFile>
@@ -66,8 +68,13 @@ static void toLog(QtMsgType type, const QMessageLogContext &, const QString &msg
     Host::log(QStringLiteral("qt-%1 %2").arg(QLatin1String(kinds[qBound(0, int(type), 4)]), msg));
 }
 
+extern "C" int foyer_home_main(int argc, char **argv);   // native/helper/foyer-home.c
+
 int main(int argc, char **argv)
 {
+    // The Home-button helper runs from this same executable (the TV grants the system bus by executable). It starts
+    // before anything of Qt's is set up.
+    if (argc > 1 && std::strcmp(argv[1], "--home-helper") == 0) return foyer_home_main(argc - 1, argv + 1);
     if (argc > 1 && std::strcmp(argv[1], "--premain") == 0) return 0;   // measures the loader alone
     const double tMain = Host::sinceProcessStart();
 
@@ -113,11 +120,17 @@ int main(int argc, char **argv)
     ContentPack pack(host.appDir() + QStringLiteral("/content"));
     Apps apps; Inputs inputs; Audio audio; Power power; TvSettings tvSettings; FrameStats frames;
     Probe probe(host.dev());
+    // Every input to Foyer's window passes this filter first (Ambient Mode and the screensaver answer need it)
+    ScreenSaver screenSaver;
+    app.installEventFilter(&screenSaver);
+    screenSaver.start(host.appId());
+    HomeHelper homeHelper(host.appDir(), host.dataDir(), host.appId(), host.dev());
 
     Foyer foyer;
     foyer.host = &host; foyer.lifecycle = &lifecycle; foyer.store = &store; foyer.theme = &theme; foyer.i18n = &i18n;
     foyer.clock = &clock; foyer.pack = &pack; foyer.apps = &apps; foyer.inputs = &inputs; foyer.audio = &audio;
     foyer.power = &power; foyer.tvSettings = &tvSettings; foyer.frames = &frames; foyer.probe = &probe;
+    foyer.screenSaver = &screenSaver; foyer.homeHelper = &homeHelper;
 
     // Close: QML saves its view in its own handler on lifecycle.closing; this one was connected first, so it only
     // schedules the write and exit for after the signal has reached QML. A watchdog makes sure the process is gone
@@ -155,10 +168,18 @@ int main(int argc, char **argv)
 
     // A relaunch (the app's icon, the Home key once Foyer is the home, or a launch with parameters) brings the
     // window forward; QML reads the new parameters from host.launchParams.
+    // On webOS a window behind another app is minimised by the compositor; asking for full screen again is what
+    // brings it back to the front (requestActivate is not supported on the TV's Wayland).
     QObject::connect(&lifecycle, &Lifecycle::relaunched, &host, [&host, &engine](const QVariantMap &params) {
         host.setLaunchParams(params);
-        if (auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0))) { w->show(); w->raise(); w->requestActivate(); }
+        if (auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0))) {
+            Host::log(QStringLiteral("relaunch: window state %1, app state %2").arg(int(w->windowStates())).arg(int(QGuiApplication::applicationState())));
+            if (QGuiApplication::applicationState() != Qt::ApplicationActive) w->showFullScreen();
+            w->raise();
+        }
     });
+    if (auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0)))
+        QObject::connect(w, &QWindow::windowStateChanged, [](Qt::WindowState s) { Host::log(QStringLiteral("window state %1").arg(int(s))); });
 
     // Services that are not needed for the first frame start right after it is scheduled.
     QTimer::singleShot(0, [&] { apps.start(); inputs.start(); audio.start(); power.start(); });

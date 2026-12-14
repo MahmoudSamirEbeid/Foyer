@@ -28,7 +28,9 @@ Window {
         if (stepIndex >= Mock.config.steps.length) { console.log("preview done"); Qt.quit(); return; }
         var s = Mock.config.steps[stepIndex++];
         if (s.wait) { next.interval = s.wait; next.start(); return; }
-        if (s.go) shell.homeItem.step(s.go);
+        if (s.go === "ambient") shell.enterAmbient("preview");
+        else if (s.go && shell.ambient) { if (s.go === "left" || s.go === "right") shell.ambientStep(s.go === "right" ? 1 : -1); else shell.leaveAmbient("key"); }
+        else if (s.go) shell.homeItem.step(s.go);
         if (s.shot) {
             var ok = shell.grabToImage(function (r) { r.saveToFile(Mock.config.out + "/" + s.shot); console.log("shot " + s.shot); next.interval = 10; next.start(); }, Qt.size(1920, 1080));
             if (!ok) { console.log("shot failed: " + s.shot + " (" + win.width + "x" + win.height + ", shell " + shell.width + "x" + shell.height + ")"); next.interval = 10; next.start(); }

@@ -11,6 +11,7 @@ class Theme : public QObject {
     Q_PROPERTY(QString id READ id NOTIFY changed)
     Q_PROPERTY(QString preset READ preset NOTIFY changed)
     Q_PROPERTY(QVariantMap tokens READ tokens NOTIFY changed)
+    Q_PROPERTY(QVariantMap ambient READ ambient NOTIFY changed)   // { source, clock, idleMinutes }: Ambient Mode
     Q_PROPERTY(QVariantMap current READ current NOTIFY changed)
     Q_PROPERTY(QVariantList available READ available CONSTANT)
 public:
@@ -18,6 +19,7 @@ public:
     QString id() const { return m_id; }
     QString preset() const { return m_current.value(QStringLiteral("preset")).toString(); }
     QVariantMap tokens() const { return m_current.value(QStringLiteral("tokens")).toMap(); }
+    QVariantMap ambient() const { return m_current.value(QStringLiteral("ambient")).toMap(); }
     QVariantMap current() const { return m_current; }
     QVariantList available() const { return m_list; }
 
