@@ -7,11 +7,17 @@ Status, 14 Dec 2026:
   active in native 0.5.0. Both work only while Foyer is in front and end when Foyer exits. Nothing is written to the
   TV.
 - **Stage 3** (the Home-button helper): written. Only its read-only observer has run on the TV. The relay mode, which
-  is what makes Home open Foyer from other apps, has **never run** and needs the owner's separate approval.
+  would have made Home open Foyer from other apps, has **never run**. The owner cancelled it on 14 Dec 2026: Stage 5's
+  system setting does the same without a helper.
 - **Stage 4** (Foyer at power-on): not started; needs separate approval.
 - **Stage 5** (system settings, one reversible test each): done on 14 Dec 2026 and **all restored**. One route works
   without any helper: Foyer can be the app the TV opens for the Home key, through the settings record
   `general.defaultApps.home`. Keeping it on needs the owner's separate approval. Results and implications below.
+- **Stage 6** (system integration without a helper; trial mode): measured on 14 Dec 2026, all restored.
+  - Configuration cannot reach the remaining goals: returning to Foyer after an app exits, Home with LG Home in front, Foyer at power-on, unloading LG Home.
+  - A scheduled entry in the TV's activity manager can give the Home key back to LG Home with no Foyer process running, even after Foyer is removed. That is the base of trial mode's recovery.
+  - The attended trial is approved, with the owner present, and has not run yet.
+  - Stage 3's relay mode is cancelled.
 
 Each stage that changes TV state runs only after its own safety review and the owner's separate approval. That
 includes stages that are easy to undo.
@@ -38,6 +44,8 @@ carries one of these labels:
 | LG Home removed from memory | **No** | The TV keeps it alive by design: a keep-alive list, a re-preload within about 10 s, and an idle relaunch | Source; measured on this TV (14 Dec 2026): 24–32 MB resident plus 15–18 MB swapped out, about 1.2% of a core, whichever app is in front |
 | LG Home deleted from storage | **No** | It sits on the read-only, signed system image. Deleting it needs root and firmware modification, which this project does not do. | Source |
 | Home button rerouted by system setting | **Yes** | `setDefaultApp` is refused, but the same record can be written through `settingsservice/setSystemSettings` | Measured in Stage 5 |
+| Home key given back to LG Home with no Foyer process | **Yes** | A one-shot scheduled entry in the TV's activity manager writes the original record (trial mode's lease) | Measured in Stage 6, also after the creating app was removed |
+| Exit path, Home in LG Home or power-on by configuration | **No** | Only `idleApp` or `lastInputApp`; the profile cannot be written; `powerOnScreen` is `todays` or `liveTv` | Measured in Stage 6 |
 
 LG Home cannot be unloaded or deleted rootlessly, so the target is that it is **never seen and never in front**. While
 it sits mostly in swap it costs little RAM.
@@ -391,8 +399,8 @@ Foyer's 176 ticks are the rest of its start-up (pictures, app list). Settled, Fo
 #### Risks before the record is kept on (needs the owner's approval)
 
 - **If Foyer is removed while the record names it, the Home key does nothing.** That includes Developer Mode expiring,
-  which removes Developer Mode apps. Measured equivalent: with the record on Foyer and no `appCategory`, Home did
-  nothing.
+  which removes Developer Mode apps. Measured in Stage 6: with the record naming a missing app, Home did nothing.
+  Trial mode's lease gives the Home key back within the lease time (Stage 6).
   - The TV stays usable meanwhile: exiting an app still shows LG Home.
   - Reinstalling Foyer and opening it with `{"restore5": true}` clears the record (measured).
   - An uninstall must clear the record first.
@@ -401,6 +409,116 @@ Foyer's 176 ticks are the rest of its start-up (pictures, app list). Settled, Fo
 - `lastAppHandlerPolicy` and `disableHome` are not needed for this route.
   - `lastInputApp` would send app exits to HDMI 1 on this TV.
   - `disableHome` turns Home off everywhere until something opens Foyer.
+
+### Stage 6. System integration without a helper, and trial mode
+
+The owner approved, on 14 Dec 2026, an attended trial of Foyer as the Home key's app with the owner present, and
+asked whether the remaining goals can be reached by system configuration alone: no relay, no new helper or watcher,
+no root. Everything below was measured on the reference TV with native 0.5.1 on 14 Dec 2026. Every setting a test
+changed was restored and read back. At the end, the Home record, `lastAppHandlerPolicy`, `disableHome` and LG
+Home's preload setting all read as the TV's own values.
+
+#### What the TV's configuration allows
+
+| Goal | Finding | Evidence |
+|---|---|---|
+| Return to Foyer after an app exits | **Not by configuration.** `lastAppHandlerPolicy` offers only `idleApp` and `lastInputApp`, and neither reads the Home record. The idle app comes from the system profile (`idleApp.json`: LG Home). The profile service has no method to change it: `setProfile`, `setProfiles` and `overrideProfile` all answer "Unknown method". | Measured (`getSystemSettingDesc`, `getProfiles`, empty-payload calls) |
+| Home while LG Home is in front | **Not by configuration.** The compositor's key filter starts the Home key's app only when the app in front is not a "home app". When LG Home is in front, the key goes to LG Home. | Measured; read-only reading of the TV's key-filter script, which is not copied here |
+| A Home record that names a missing app | **Home does nothing.** The TV does not fall back to LG Home. This is what Developer Mode expiry or a removal would leave. | Measured: record pointed at an app ID that does not exist, Home pressed over the web app, restored after 120 s |
+| Stop LG Home preloading | **Accepted, volatile, no effect while LG Home is loaded.** `preloadmanager/setPreloadPolicy {"application":{"id":"com.webos.app.home","isEnabled":false}}` read back `false`; restored to `true`. | Measured; volatility from Home Chooser's notes (Source) |
+| Unload LG Home | **No.** `closeByAppId` for LG Home answered `returnValue: true`, but the same process (started 3.4 h earlier) kept running with the same memory. LG Home is on SAM's `keepAliveApps` and the memory manager's `KeepOnLaunchEx` and `HomeGroup` lists. Changing those lists needs a non-volatile configuration write (see Never) or root. | Measured |
+| Foyer at power-on | **Not by configuration.** `powerOnScreen` offers only `todays` and `liveTv`. The boot app is set in a system file. | Measured (`getSystemSettingDesc`) |
+| Give the Home key back to LG Home while Foyer is not running | **Yes.** The TV's activity manager accepts a one-shot scheduled entry from Foyer. At its time, the entry makes one Luna call with Foyer's permissions. | Measured, see below |
+
+Scheduled entries (`com.palm.activitymanager/create`, one-shot, `persist: false` in every test):
+
+- An entry that opens Foyer, made while Foyer then closed: Foyer opened at 14:04:44 for a 14:04:43 start.
+- An entry that writes the original Home record, with the record on Foyer and Foyer closed: the record was back at 14:08:04. Foyer's journal still showed the test as applied, so the entry wrote it, not Foyer.
+- The same two entries, made by a throwaway test copy of Foyer (`--test-id`) that was removed with `ares-install --remove` two minutes before the entry's time. Foyer opened at 14:32:25. The Home record was restored at 14:36:13.
+- Not yet tested: whether a stored entry (`persist: true`) survives a restart, standby and Developer Mode expiry. That is part of the trial.
+
+Volatile LG Home tuning is possible: `setPreloadPolicy`, and configuration writes with `volatile: true`. Every restart undoes it, and only something that runs at every boot could re-apply it. Nothing of Foyer's runs at boot, so these are not used.
+
+#### Cold start
+
+Each run below is a Home press while the record was on Foyer (a journaled test, restored), with Foyer closed beforehand by opening the web app.
+
+| Measure | Result |
+|---|---|
+| Home press to Foyer in front | 2.66, 1.78 and 2.05 s |
+| Home press to first frame | 0.08–0.12 s later than Foyer in front |
+| Home press to process start | 0.27–0.60 s (the TV's launch) |
+| Process start to `main` | 0.45–0.81 s: the TV's app jail and library loading, before any Foyer code runs |
+| Foyer's own work, `main` to first frame | the rest of the time |
+
+| Change | Before | After |
+|---|---|---|
+| The content pack's evaluated data is cached in Foyer's data folder, keyed by the SHA-1 of `pack.js` (`ContentPack`) | 98–116 ms per start | 15–17 ms per start |
+| Ambient Mode is built the first time it starts, not at start-up | QML building, median of 4: 480 ms | 408 ms |
+| Foyer's own share, first frame minus `main`, median of 4 starts each | 1.26 s | 1.14 s |
+
+Tried and reverted: the TV sets `QSG_PROGRAM_BINARY_STORE` to `/var/cache/qsg-shader-cache`, which does not exist, so shaders compile on every start. Pointing the variable at Foyer's own cache stored nothing in 4 launches, so the change was removed. The QML disk cache does work (21 files).
+
+Foyer is not preloaded and nothing of it stays running: the lifecycle stays on demand.
+
+#### Trial mode (native/src/system/HomeSetting.cpp)
+
+- **On** (`{"foyerHome":"on","leaseHours":24}`, or `node native/tools/tv.mjs <device> home on 24`):
+  1. Foyer saves the record as it is, the original, in its data folder.
+  2. It writes the record with `home` = Foyer, reads it back, and arms the lease.
+- **The lease** is a one-shot scheduled entry that writes the original record back at its time. Foyer moves the entry ahead by the lease time (24 h by default, 1–168 h) every time it starts. The entry fires only if Foyer has stopped starting, for example after a removal, Developer Mode expiry, a broken update or a long time unused.
+  - On the trial, the entry is stored (`persist: true`). Development tests use an entry that is not stored.
+- **At each start while on:** if the record no longer names Foyer, Foyer writes it again. Two cases cause this: the lease fired, or the TV dropped the record at boot, which Home Chooser reports for some firmware.
+- **Crash guard:** three starts in a row without a first frame turn the setting off before QML loads.
+- **Off** (`{"foyerHome":"off"}`, `home off`, or `{"restore5":true}`):
+  1. Foyer writes the original back, retrying up to six times. Odd attempts write the original; even attempts add `"home": null`, which the TV treats as unset.
+  2. It reads the record back and cancels the lease.
+  3. If it cannot verify the record, the setting stays on and the lease stays armed.
+- **`tv.mjs remove`** gives the Home key back first, checks that it is verified, and only then removes the app.
+
+Measured (14:41–14:45):
+
+1. On, verified, with a two-minute lease that was not stored.
+2. Foyer was closed by the web app; the lease fired.
+3. At the next start, Foyer found the original record and put itself back (`on, but the record is …; setting it again`).
+4. Off, verified at the first attempt; lease cancelled.
+5. `tv.mjs home off` from the laptop: verified.
+
+The crash guard has not yet been triggered on the TV.
+
+#### Recovery
+
+| Case | What happens | Status |
+|---|---|---|
+| Developer Mode expires, or Foyer is removed without `tv.mjs remove` | The Home key does nothing until the lease fires: at most the lease time, 24 h by default. Exiting an app still shows LG Home. After that, Home opens LG Home. | Removal: measured with an entry that was not stored. A stored entry across expiry: trial |
+| Removal with the tools | `tv.mjs remove` gives the Home key back and verifies it before removing | The off path is measured |
+| Repeated failed launches | Off after three starts without a first frame | Written; not yet triggered |
+| Interrupted or failed update | Either the old app stays, or none is left; if none, as removal | Inferred |
+| Foyer unused for the lease time | Home opens LG Home; the next start of Foyer takes the Home key back | Measured with a two-minute lease |
+| The TV drops the record at boot | Home opens LG Home until Foyer next starts | Source (Home Chooser); not seen on this TV |
+| The owner wants LG Home back | Any of: `tv.mjs home off`; a launch with `{"restore5":true}`; three quick Home presses inside Foyer (LG Home for that moment); or waiting for the lease | Off: measured |
+
+#### Attended trial checklist (the owner present; the record is kept on only for the trial)
+
+1. Before:
+   - Read the record (dev step `s5read:home`).
+   - In the Developer Mode app, the owner checks that more than 24 h of session time remain.
+   - Note memory with `tv.mjs mem`.
+2. On: `node native/tools/tv.mjs lg-nano80-phase1 home on 24`. Expect `on (verified)`, then `lease set … kept across restarts`.
+3. Home from each source; expect Foyer, cold, about 2 s:
+   - Netflix, YouTube, Live TV, Settings;
+   - HDMI 2 and 3 if used;
+   - the PS5 on HDMI 1, operated by the owner.
+4. Exit Netflix with Back. Expect LG Home, which configuration cannot change. Then Home: expect Foyer.
+5. Home with LG Home in front: expect nothing.
+6. Standby for 1, 10 and 60 min, then power on. Note what appears; then Home, and read the record.
+7. Restart from LG's menu, and a power loss (unplug for 30 s). After each:
+   - read the record;
+   - start Foyer and check its log for the lease (`lease set`);
+   - press Home.
+8. End: `home off`, or keep it on if the owner decides. Read the record back.
+
+The trial's results decide whether the Home key can stay on Foyer permanently. A stored lease entry is a persistent system entry, so it is created only during the trial, with the owner's approval.
 
 ### Never
 

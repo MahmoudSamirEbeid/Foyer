@@ -12,6 +12,9 @@
      log [lines]           the end of run.log, without Qt's start-up noise
      mem                   resident and swapped memory, threads and CPU time of the running process
      pull NAME FILE        copy a file from the app's data folder (shot-apps.jpg, state.json) to FILE
+     home on|off [HOURS]   trial mode: make Foyer the Home key's app (lease HOURS, default 24) or give the Home key
+                           back to LG Home; waits for Foyer's verified answer (docs/native/home-replacement.md)
+     remove                give the Home key back first (if Foyer has it), then remove native Foyer
    Nothing outside native Foyer's own app is launched, closed or changed. */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -55,6 +58,20 @@ async function main() {
       if (a >= 0 && b > a) { console.log(l.slice(a, b + 1).filter(x => !/qt-(debug|info)/.test(x)).join('\n')); return; }
     }
     console.log('no "dev done" for this run in the log; is this a --dev package, and in front?');
+  } else if (cmd === 'home' || cmd === 'remove') {
+    const want = cmd === 'remove' ? 'off' : rest[0];
+    if (want !== 'on' && want !== 'off') { console.error('home on|off [HOURS]'); process.exit(2); }
+    const before = sh(`grep -c . ${DIR}/data/run.log`).trim();
+    ares('ares-launch', [APP, '-p', JSON.stringify(want === 'on' ? { foyerHome: 'on', leaseHours: +rest[1] || 24 } : { foyerHome: 'off' })]);
+    let answer = '';
+    for (let waited = 0; waited < 30000 && !answer; waited += 2000) {
+      await sleep(2000);
+      answer = sh(`tail -n +${+before + 1} ${DIR}/data/run.log | grep -E 'home setting: (on \\(verified|on FAILED|off \\(|.*did not answer)' | tail -1 | cut -c1-300`).trim();
+    }
+    console.log(answer || 'no answer from Foyer in 30 s: check with "log"');
+    const ok = want === 'on' ? /on \(verified\)/.test(answer) : /verified after/.test(answer) && !/NOT VERIFIED/.test(answer);
+    if (!ok) { console.error(cmd === 'remove' ? 'not removed: the Home key was not verified back with LG Home' : 'not verified'); process.exit(1); }
+    if (cmd === 'remove') console.log(ares('ares-install', ['--remove', APP], 600000).trim().split('\n').pop());
   } else if (cmd === 'log') {
     console.log(log(+rest[0] || 40));
   } else if (cmd === 'mem') {

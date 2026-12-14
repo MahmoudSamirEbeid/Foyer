@@ -88,6 +88,19 @@ void Probe::run(const QStringList &files, int watchMs)
     }
 }
 
+void Probe::call(const QString &uri, const QString &json)
+{
+    if (!m_enabled || !uri.startsWith(QLatin1String("luna://"))) return;
+    QJsonParseError err;
+    const QJsonDocument doc = QJsonDocument::fromJson(json.toUtf8(), &err);
+    if (!doc.isObject()) { Host::log(QStringLiteral("probe call %1: bad JSON (%2)").arg(uri, err.errorString())); return; }
+    const QString what = uri.mid(7) + QLatin1Char(' ') + QString::fromUtf8(doc.toJson(QJsonDocument::Compact));
+    LunaBus::instance()->call(uri, doc.object(), [what](bool ok, const QJsonObject &p) {
+        Host::log(QStringLiteral("probe call %1 %2 => %3").arg(ok ? QStringLiteral("ok") : QStringLiteral("REFUSED"), what,
+                                                                 QString::fromUtf8(QJsonDocument(p).toJson(QJsonDocument::Compact))));
+    }, 8000);
+}
+
 void Probe::injectKey(int code)
 {
     if (!m_enabled || code <= 0 || code > 0xfff) return;   // LG's kernel has codes above KEY_MAX (Home is 773)

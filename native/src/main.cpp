@@ -16,6 +16,7 @@
 #include "system/Probe.h"
 #include "system/HomeHelper.h"
 #include "system/LauncherTest.h"
+#include "system/HomeSetting.h"
 #include "system/ScreenSaver.h"
 #include "system/Tv.h"
 
@@ -26,6 +27,10 @@
 #include <QJsonObject>
 #include <QSet>
 #include <QGuiApplication>
+#include <QProcess>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <QDir>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickWindow>
@@ -82,6 +87,11 @@ int main(int argc, char **argv)
     // The TV starts every app with QML_DISABLE_DISK_CACHE=1. With the cache, QML is compiled once instead of on every
     // launch (0.6-0.7 s faster, measured). FOYER_NO_QML_CACHE=1 keeps it off for comparisons.
     const QString samCache = qEnvironmentVariable("QML_DISABLE_DISK_CACHE", QStringLiteral("(unset)"));
+    // What the TV sets for every app (cold-start research): Qt, QML, scene graph, loader and cache variables
+    QStringList startEnv;
+    for (const QByteArray &kv : QProcess::systemEnvironment().join(QLatin1Char('\n')).toUtf8().split('\n'))
+        if (QRegularExpression(QStringLiteral("^(QT_|QML|QSG|QV4|LD_|XDG_|HOME=|EGL|MESA|WAYLAND)")).match(QString::fromUtf8(kv)).hasMatch())
+            startEnv << QString::fromUtf8(kv);
     if (!qEnvironmentVariableIsSet("FOYER_NO_QML_CACHE")) qunsetenv("QML_DISABLE_DISK_CACHE");
     if (!qEnvironmentVariableIsSet("XDG_RUNTIME_DIR")) qputenv("XDG_RUNTIME_DIR", "/tmp/xdg");
     if (!qEnvironmentVariableIsSet("QT_QPA_PLATFORM")) qputenv("QT_QPA_PLATFORM", "wayland-egl");
@@ -109,6 +119,9 @@ int main(int argc, char **argv)
     // (or when its test's time runs out). A launch with {"restore5": true} restores at once.
     LauncherTest launcherTest(host.dataDir(), host.appId(), host.dev());
     launcherTest.restorePending(host.launchParams().contains(QStringLiteral("restore5")) ? QStringLiteral("asked at launch") : QStringLiteral("start"));
+    // Foyer as the Home-key app (trial mode): crash guard, launch requests, the lease (HomeSetting.h)
+    HomeSetting homeSetting(host.dataDir(), host.appId(), host.dev());
+    homeSetting.atStart(host.launchParams());
 
     Store store(host.dataDir() + QStringLiteral("/state.json"));
     store.load();
@@ -124,7 +137,7 @@ int main(int argc, char **argv)
     QObject::connect(&theme, &Theme::changed, [&host, &theme] { loadFonts(host.appDir(), theme.tokens(), theme.preset()); });
     host.mark(QStringLiteral("fonts"));
     Clock clock(&i18n);
-    ContentPack pack(host.appDir() + QStringLiteral("/content"));
+    ContentPack pack(host.appDir() + QStringLiteral("/content"), host.dataDir() + QStringLiteral("/pack-cache.json"));
     Apps apps; Inputs inputs; Audio audio; Power power; TvSettings tvSettings; FrameStats frames;
     Probe probe(host.dev());
     // Every input to Foyer's window passes this filter first (Ambient Mode and the screensaver answer need it)
@@ -137,7 +150,7 @@ int main(int argc, char **argv)
     foyer.host = &host; foyer.lifecycle = &lifecycle; foyer.store = &store; foyer.theme = &theme; foyer.i18n = &i18n;
     foyer.clock = &clock; foyer.pack = &pack; foyer.apps = &apps; foyer.inputs = &inputs; foyer.audio = &audio;
     foyer.power = &power; foyer.tvSettings = &tvSettings; foyer.frames = &frames; foyer.probe = &probe;
-    foyer.screenSaver = &screenSaver; foyer.homeHelper = &homeHelper; foyer.launcherTest = &launcherTest;
+    foyer.screenSaver = &screenSaver; foyer.homeHelper = &homeHelper; foyer.launcherTest = &launcherTest; foyer.homeSetting = &homeSetting;
 
     // Close: QML saves its view in its own handler on lifecycle.closing; this one was connected first, so it only
     // schedules the write and exit for after the signal has reached QML. A watchdog makes sure the process is gone
@@ -163,11 +176,19 @@ int main(int argc, char **argv)
         // frameSwapped comes from the render thread, so several calls can already be queued when the first one runs:
         // the connection is shared and the work done once (deleting it in the first call crashed the second).
         auto once = std::make_shared<QMetaObject::Connection>();
-        *once = QObject::connect(win, &QQuickWindow::frameSwapped, &host, [&host, once] {
+        *once = QObject::connect(win, &QQuickWindow::frameSwapped, &host, [&host, &homeSetting, once, startEnv] {
             if (!*once) return;
             QObject::disconnect(*once);
             *once = QMetaObject::Connection();
             host.mark(QStringLiteral("firstFrame"));
+            homeSetting.firstFrame();
+            {
+                const QString cache = QStandardPaths::writableLocation(QStandardPaths::CacheLocation);
+                // the TV's QSG_PROGRAM_BINARY_STORE folder does not exist and pointing it elsewhere stored nothing
+                // (4 launches, 14 Dec 2026), so shaders compile on every start; the QML cache does work
+                Host::log(QStringLiteral("caches: qml %1 files").arg(QDir(cache + QStringLiteral("/qmlcache")).entryList(QDir::Files).size()));
+                if (host.dev()) Host::log(QStringLiteral("start env: ") + startEnv.join(QStringLiteral(", ")));
+            }
             Host::log(QStringLiteral("first frame %1 ms; marks %2").arg(host.timings().value(QStringLiteral("firstFrame")).toString(),
                 QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(host.timings())).toJson(QJsonDocument::Compact))));
         }, Qt::QueuedConnection);
@@ -177,10 +198,11 @@ int main(int argc, char **argv)
     // window forward; QML reads the new parameters from host.launchParams.
     // On webOS a window behind another app is minimised by the compositor; asking for full screen again is what
     // brings it back to the front (requestActivate is not supported on the TV's Wayland).
-    QObject::connect(&lifecycle, &Lifecycle::relaunched, &host, [&host, &engine, &launcherTest](const QVariantMap &params) {
+    QObject::connect(&lifecycle, &Lifecycle::relaunched, &host, [&host, &engine, &launcherTest, &homeSetting](const QVariantMap &params) {
         host.setLaunchParams(params);
         Host::log(QStringLiteral("relaunch parameters ") + QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(params)).toJson(QJsonDocument::Compact)));
         if (params.contains(QStringLiteral("restore5"))) launcherTest.restorePending(QStringLiteral("asked by relaunch"));
+        homeSetting.request(params);
         if (auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0))) {
             Host::log(QStringLiteral("relaunch: window state %1, app state %2").arg(int(w->windowStates())).arg(int(QGuiApplication::applicationState())));
             if (QGuiApplication::applicationState() != Qt::ApplicationActive) w->showFullScreen();

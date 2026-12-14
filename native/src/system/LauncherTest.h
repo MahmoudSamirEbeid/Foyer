@@ -5,6 +5,8 @@
 //   homesettings the same record written through the settings service (general.defaultApps)
 //   lastapp      general.lastAppHandlerPolicy "lastInputApp": when the front empties, the last input instead of LG Home
 //   disablehome  configd com.webos.surfacemanager.disableHome, volatile only: the compositor ignores Home
+//   homemissing  the Home record naming an app that is not installed (what Developer Mode expiry would leave)
+//   preload      LG Home's entry in the preload manager's policy, isEnabled false (kept in memory only)
 //
 // Recovery comes first. Before anything is written, the original value goes to a journal (stage5.json in Foyer's data
 // folder). Every start of Foyer restores what the journal still holds and checks it by reading it back; while Foyer

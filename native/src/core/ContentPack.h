@@ -12,7 +12,9 @@ class ContentPack : public QObject {
     Q_PROPERTY(QVariantMap data READ data CONSTANT)
     Q_PROPERTY(QString baseUrl READ baseUrl CONSTANT)
 public:
-    explicit ContentPack(const QString &dir, QObject *parent = nullptr);
+    // cacheFile: where the pack's evaluated data is kept between starts (empty: none). pack.js is run in a JS engine
+    // only when the cache is missing or was made from a different pack.js (SHA-1); that saves ~100 ms a start.
+    explicit ContentPack(const QString &dir, const QString &cacheFile = QString(), QObject *parent = nullptr);
     bool loaded() const { return !m_data.isEmpty(); }
     QString error() const { return m_error; }
     QVariantMap data() const { return m_data; }

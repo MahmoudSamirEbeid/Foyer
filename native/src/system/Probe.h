@@ -14,6 +14,8 @@ public:
     // that it takes the TV's own path (compositor, LG's Home handling) as a real press would. The device is opened,
     // written and closed; nothing is grabbed or held. Used to test the Home key policy (Stage 1) without the owner.
     Q_INVOKABLE void injectKey(int code);
+    // Development packages only: one Luna call, its whole reply in the log (research; the caller chooses the call)
+    Q_INVOKABLE void call(const QString &uri, const QString &json);
 
 private:
     bool m_enabled;

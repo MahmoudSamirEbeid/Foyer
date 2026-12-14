@@ -21,10 +21,11 @@ QtObject {
         function quit(why) { console.log("quit: " + why) }
     }
     property QtObject frames: QtObject { property bool running: false; function start() {} function stop() { return {} } function now() { return 0 } function input() {} }
-    property QtObject probe: QtObject { function run(files, ms) { console.log("probe " + files) } function injectKey(code) { console.log("inject " + code) } }
+    property QtObject probe: QtObject { function run(files, ms) { console.log("probe " + files) } function injectKey(code) { console.log("inject " + code) } function call(u, j) { console.log("call " + u) } }
     // The TV's screensaver question never comes on the desktop; Ambient Mode starts after the theme's idle minutes,
     // or with the dev step "ambient".
     property QtObject homeHelper: QtObject { function running() { return "" } function observe(s) { return false } function stop() {} function pressLater(c, d) { return false } }
+    property QtObject homeSetting: QtObject { property bool on: false; property string status: "off"; function turnOn(h, p) { on = true; status = "on" } function turnOff(why) { on = false; status = "off" } }
     property QtObject launcherTest: QtObject { function read(t) {} function begin(t) {} function noop() {} function apply(s) {} function restore() {} function journal() { return "" } function forgetJournalFile() {} }
     property QtObject screenSaver: QtObject {
         property bool hold: false

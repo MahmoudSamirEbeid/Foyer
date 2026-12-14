@@ -24,7 +24,9 @@ QString compact(const QJsonValue &v)
     return t.size() > 1500 ? t.left(1500) + QStringLiteral("…") : t;
 }
 void say(const QString &line) { Host::log(QStringLiteral("stage5: ") + line); }
-bool isHomeTest(const QString &t) { return t == QLatin1String("home") || t == QLatin1String("homesettings"); }
+bool isHomeTest(const QString &t) { return t == QLatin1String("home") || t == QLatin1String("homesettings") || t == QLatin1String("homemissing"); }
+const QString kPreload = QStringLiteral("luna://com.webos.service.preloadmanager/");
+const QStringList kTests = { "home", "homesettings", "homemissing", "lastapp", "disablehome", "preload" };
 }
 
 LauncherTest::LauncherTest(const QString &dataDir, const QString &appId, bool dev, QObject *parent)
@@ -38,12 +40,22 @@ LauncherTest::Call LauncherTest::readCall(const QString &test) const
 {
     if (test == QLatin1String("disablehome"))
         return { kConfig + QStringLiteral("getConfigs"), QJsonObject { { "configNames", QJsonArray { kDisableHome } } } };
+    if (test == QLatin1String("preload")) return { kPreload + QStringLiteral("getPreloadPolicy"), QJsonObject {} };
     const QString key = isHomeTest(test) ? QStringLiteral("defaultApps") : QStringLiteral("lastAppHandlerPolicy");
     return { kSettings + QStringLiteral("getSystemSettings"), QJsonObject { { "category", "general" }, { "keys", QJsonArray { key } } } };
 }
 
 QJsonValue LauncherTest::valueOf(const QString &test, const QJsonObject &reply, bool *present) const
 {
+    if (test == QLatin1String("preload")) {   // LG Home's entry in the preload policy: its isEnabled
+        for (const QJsonValue &a : reply.value(QStringLiteral("applications")).toArray())
+            if (a.toObject().value(QStringLiteral("id")).toString() == kLgHome) {
+                *present = a.toObject().contains(QStringLiteral("isEnabled"));
+                return a.toObject().value(QStringLiteral("isEnabled"));
+            }
+        *present = false;
+        return QJsonValue();
+    }
     const QJsonObject box = test == QLatin1String("disablehome") ? reply.value(QStringLiteral("configs")).toObject()
                                                                  : reply.value(QStringLiteral("settings")).toObject();
     const QString key = test == QLatin1String("disablehome") ? kDisableHome
@@ -66,11 +78,16 @@ LauncherTest::Call LauncherTest::writeCall(int what, int attempt) const
         if (restoring && attempt % 4 == 2)
             return { QStringLiteral("luna://com.webos.applicationManager/setDefaultApp"), QJsonObject { { "category", "home" }, { "appId", kLgHome } } };
         QJsonObject apps = m_original.toObject();
-        if (what == 0) apps.insert(QStringLiteral("home"), m_appId);
+        // homemissing: an app that is not installed, as after Developer Mode expiry, a removal or a failed update
+        if (what == 0) apps.insert(QStringLiteral("home"), m_test == QLatin1String("homemissing") ? m_appId + QStringLiteral(".missing") : m_appId);
         else if (restoring && attempt % 4 != 0 && !apps.contains(QStringLiteral("home")))
             apps.insert(QStringLiteral("home"), attempt % 4 == 1 ? QJsonValue(QJsonValue::Null) : QJsonValue(kLgHome));
         return { setSettings, QJsonObject { { "category", "general" }, { "settings", QJsonObject { { "defaultApps", apps } } } } };
     }
+    // preload: volatile in the preload manager (Home Chooser: kept in memory only), so a restart restores it anyway
+    if (m_test == QLatin1String("preload"))
+        return { kPreload + QStringLiteral("setPreloadPolicy"), QJsonObject { { "application", QJsonObject {
+                 { "id", kLgHome }, { "isEnabled", what == 0 ? QJsonValue(false) : m_original } } } } };
     if (m_test == QLatin1String("lastapp"))
         return { setSettings, QJsonObject { { "category", "general" },
                  { "settings", QJsonObject { { "lastAppHandlerPolicy", what == 0 ? QJsonValue(QStringLiteral("lastInputApp")) : m_original } } } } };
@@ -115,7 +132,7 @@ void LauncherTest::begin(const QString &test)
 {
     if (!m_dev) return;
     if (m_haveJournal) { say(QStringLiteral("begin %1 refused: the journal still holds %2; restore first").arg(test, m_test)); return; }
-    if (test != QLatin1String("home") && test != QLatin1String("homesettings") && test != QLatin1String("lastapp") && test != QLatin1String("disablehome")) {
+    if (!kTests.contains(test)) {
         say(QStringLiteral("begin: unknown test %1").arg(test));
         return;
     }
@@ -239,7 +256,7 @@ void LauncherTest::clearOwnRecord(const QString &why)
     LunaBus::instance()->call(r.uri, r.params, [this, why](bool ok, const QJsonObject &p) {
         bool present = false;
         QJsonObject apps = valueOf(QStringLiteral("home"), p, &present).toObject();
-        if (!ok || apps.value(QStringLiteral("home")).toString() != m_appId) {
+        if (!ok || !apps.value(QStringLiteral("home")).toString().startsWith(m_appId)) {
             say(QStringLiteral("restore (%1): no journal, and the Home record does not name Foyer: nothing to do (%2)").arg(why, compact(p)));
             return;
         }

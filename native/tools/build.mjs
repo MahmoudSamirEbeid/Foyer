@@ -8,6 +8,7 @@
        --jobs N            compile N files at once (default 1, to keep the machine quiet)
        --pack DIR          add a content pack (a folder with pack.js); the staged app and IPK are then private
        --dev               mark the package as a development build (accepts test commands on relaunch)
+       --test-id ID        with --dev: package under another app ID (a throwaway copy for tests such as removal)
        --ipk               package the staged app as an IPK with ares-package (then make bin/foyer executable)
        --lint              run qmllint on every QML file
        --needed            rewrite native/stubs/needed-symbols.txt from the binary (needs --libs tv)
@@ -199,6 +200,11 @@ function buildHelper(t, test) {
 /* ---------- stage and package ---------- */
 async function stage(bin, packDir) {
   const info = JSON.parse(fs.readFileSync(path.join(NATIVE, 'appinfo.json'), 'utf8'));
+  if (opt('--test-id')) {
+    if (!args.includes('--dev') || !/^[a-z0-9.]+$/.test(opt('--test-id'))) die('--test-id needs --dev and an ID of a-z, 0-9 and dots');
+    Object.assign(info, { id: opt('--test-id'), title: `${info.title} (test copy)` });
+    delete info.appCategory;   // a test copy never offers itself as the Home app
+  }
   const dir = path.join(OUT, 'stage', info.id);
   fs.rmSync(dir, { recursive: true, force: true }); mkdir(path.join(dir, 'bin'));
   fs.copyFileSync(bin, path.join(dir, 'bin/foyer')); fs.chmodSync(path.join(dir, 'bin/foyer'), 0o755);

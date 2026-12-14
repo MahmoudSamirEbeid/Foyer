@@ -99,6 +99,7 @@ FocusScope {
         ambientIndex = 0;
         ambientSince = Date.now();
         ambientDrift = ambientTok.driftMinutes > 0;
+        ambientBuilt = true;
         ambient = true;
         ambientLayer.forceActiveFocus();
         foyer.host.note("ambient on (" + why + "), " + ambientItems.length + " pictures");
@@ -129,17 +130,25 @@ FocusScope {
             shell.ambientIndex = (shell.ambientIndex + 1) % shell.ambientItems.length;
         }
     }
-    Ambient {
+    // Built the first time Ambient Mode starts, not at start-up: one thing less before Foyer's first frame
+    property bool ambientBuilt: false
+    Loader {
         id: ambientLayer
         anchors.fill: parent
+        active: shell.ambientBuilt
         visible: opacity > 0
         opacity: shell.ambient ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 600 } }
-        backdrop: backdrop
-        item: shell.ambientItem
-        clock: shell.ambientTok.clock || "start-bottom"
-        onLeave: shell.leaveAmbient(why)
-        onStep: shell.ambientStep(dir)
+        sourceComponent: Component {
+            Ambient {
+                focus: true
+                backdrop: backdrop
+                item: shell.ambientItem
+                clock: shell.ambientTok.clock || "start-bottom"
+                onLeave: shell.leaveAmbient(why)
+                onStep: shell.ambientStep(dir)
+            }
+        }
     }
 
     // Short messages ("The TV did not open it"), bottom centre, gone after four seconds
@@ -216,6 +225,8 @@ FocusScope {
             }
             else if (c === "gap") { gap = 0; devNext.keyGap = +a || 350; }
             // a key through the TV's own input path (Probe.injectKey): home, back or an evdev code
+            // one Luna call for research: "luna:" + base64 of "luna://service/method {json}" (commas would split the steps)
+            else if (c === "luna") { var lc = Qt.atob(a), sp = lc.indexOf(" "); foyer.probe.call(lc.slice(0, sp), lc.slice(sp + 1)); gap = 600; }
             else if (c === "ikey") { foyer.probe.injectKey(({ home: 773, back: 412 })[a] || +a || 0); gap = devNext.keyGap; }
             else if (c === "ambient") { shell.enterAmbient("dev"); if (a === "still") shell.ambientDrift = false; gap = 1500; }
             // the Home-button helper's read-only observer (HomeHelper.cpp), for a number of seconds; "helperstop" ends it
@@ -230,6 +241,10 @@ FocusScope {
             else if (c === "s5apply") { foyer.launcherTest.apply(+a || 20); gap = 2500; }
             else if (c === "s5restore") { foyer.launcherTest.restore(); gap = 3000; }
             else if (c === "s5forget") foyer.launcherTest.forgetJournalFile();
+            // trial mode (HomeSetting.h): homeon:HOURS (a test lease, not stored; 0 = two minutes), homeoff, homestatus
+            else if (c === "homeon") { foyer.homeSetting.turnOn(a === "" ? 1 : parseInt(a), false); gap = 2500; }
+            else if (c === "homeoff") { foyer.homeSetting.turnOff("asked"); gap = 2500; }
+            else if (c === "homestatus") foyer.host.note("home setting: " + foyer.homeSetting.status);
             else if (c === "s5journal") foyer.host.note("stage5 journal: " + (foyer.launcherTest.journal() || "empty"));
             else if (c === "idle") foyer.host.note("idle " + Math.round(foyer.screenSaver.idleMs()) + " ms, screensaver " + foyer.screenSaver.state + ", requests " + foyer.screenSaver.requests + ", ambient " + shell.ambient);
             else if (c === "theme") { shell.useTheme(a); gap = 2500; }
