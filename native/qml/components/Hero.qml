@@ -45,7 +45,7 @@ FocusScope {
             RoundedImage { width: 46; height: 46; radius: 12; visible: !!(hero.item && hero.item.icon); source: hero.item && hero.item.icon ? hero.item.icon : "" }
             Text {
                 anchors.verticalCenter: parent.verticalCenter
-                text: !hero.item ? "" : hero.item.kind === "still" ? hero.t.featured : hero.t.spotOn + " " + hero.item.title
+                text: !hero.item ? "" : hero.item.kind === "still" ? hero.t.featured : hero.item.kicker || hero.t.spotOn + " " + hero.item.title
                 color: hero.item && hero.item.kind === "still" ? hero.tk.color.accent : hero.tk.color.ink
                 font.family: hero.item && hero.item.kind === "still" ? hero.displayFace : hero.tk.type.body
                 font.italic: hero.item && hero.item.kind === "still" && hero.italic

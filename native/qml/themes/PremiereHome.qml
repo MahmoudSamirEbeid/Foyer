@@ -85,13 +85,17 @@ FocusScope {
             apps.push({ kind: "app", appId: lp.appId, title: lp.title, art: pic || lp.largeIcon || lp.icon || "",
                         icon: pic || lp.icon || "", tint: lp.bgColor || "", packApp: pa });
         }
+        // The pack's apps first, in its order (as the web build lists them), then the TV's others in the TV's order
+        var rank = function (a) { var i = a.packApp && packOk ? lib.C.ALL.indexOf(a.packApp) : -1; return i < 0 ? 1e6 : i; };
+        apps = apps.map(function (a, i) { return { a: a, k: rank(a), i: i } })
+                   .sort(function (x, y) { return x.k - y.k || x.i - y.i }).map(function (x) { return x.a });
         if (apps.length) out.push({ id: "apps", title: t.apps, items: apps });
         var ins = (foyer.inputs.list || []).filter(function (x) { return x.appId && !seen[x.appId] }).map(function (x) {
-            return { kind: "input", appId: x.appId, title: x.label, art: "", icon: "", tint: x.connected ? "#2a3550" : "#1a1f2b" };
+            return { kind: "input", appId: x.appId, title: x.label, port: x.port, art: "", icon: "", tint: x.connected ? "#2a3550" : "#1a1f2b" };
         });
         if (ins.length) out.push({ id: "inputs", title: t.inputs, items: ins });
 
-        var keepRow = rows[row] ? rows[row].id : null;
+        var keepRow = wantRow || (rows[row] ? rows[row].id : null);
         rows = out;
         for (var r = 0; r < out.length; r++) {
             var s = shelves.itemAt(r), key = mem[out[r].id];
@@ -99,7 +103,7 @@ FocusScope {
             for (var j = 0; j < out[r].items.length; j++) if (keyOf(out[r].items[j]) === key) { s.currentIndex = j; break; }
         }
         var nr = 0;
-        for (var q = 0; q < out.length; q++) if (out[q].id === keepRow) nr = q;
+        for (var q = 0; q < out.length; q++) if (out[q].id === keepRow) { nr = q; if (keepRow === wantRow) wantRow = ""; }
         go(nr, inHero);
     }
 
@@ -127,6 +131,16 @@ FocusScope {
             return { item: c, actions: provs.map(function (p, i) {
                 return { label: t.watchOn + " " + p.replace(" VIP", ""), icon: provIcon(p), primary: i === 0, run: function () { home.watch(p) } };
             }) };
+        }
+        if (c.kind === "input") {
+            // As the web build says it: consoles start their games themselves; other inputs just switch
+            var port = c.port ? "HDMI " + c.port : c.title;
+            var isConsole = /playstation|ps[345]|xbox|nintendo|switch|console/i.test(c.title);
+            return {
+                item: { kind: "input", title: c.title, icon: "", x: null, kicker: port,
+                        note: isConsole ? foyer.i18n.tf("consoleHow", { port: port, name: c.title }) : foyer.i18n.tf("inputHow", { port: port }) },
+                actions: [{ label: t.spotOpen + " " + c.title, icon: "", primary: true, run: function () { home.open(c) } }]
+            };
         }
         var s = c.packApp && c.packApp.prov ? lib.spot(c.packApp)[0] : null;
         return {
@@ -156,17 +170,22 @@ FocusScope {
         return false;
     }
     function view() { return { row: rows[row] ? rows[row].id : "", mem: mem, hero: inHero }; }
+    // The saved row may not exist yet (the apps and inputs rows arrive from the TV after Home is built): it is
+    // remembered and taken when it appears, unless a key was pressed first.
+    property string wantRow: ""
     function restoreView(v) {
         if (!v) return;
         mem = v.mem || {};
-        var nr = 0;
-        for (var i = 0; i < rows.length; i++) if (rows[i].id === v.row) nr = i;
+        wantRow = v.row || "";
         build();
-        go(nr, !!v.hero);
+        var nr = -1;
+        for (var i = 0; i < rows.length; i++) if (rows[i].id === v.row) nr = i;
+        if (nr >= 0) { wantRow = ""; go(nr, !!v.hero); }
     }
 
     // One step of navigation ("up", "down", "left", "right"); the keys call it, and so does the desktop preview
     function step(dir) {
+        wantRow = "";
         if (dir === "up") { if (inHero) return; if (row > 0) go(row - 1, false); else if (heroActions.length) go(row, true); }
         else if (dir === "down") { if (inHero) go(row, false); else if (row < rows.length - 1) go(row + 1, false); }
         else {

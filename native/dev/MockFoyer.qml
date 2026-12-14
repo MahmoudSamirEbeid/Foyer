@@ -13,11 +13,16 @@ QtObject {
     property QtObject host: QtObject {
         property string appId: "io.github.mahmoudsamirebeid.foyernative"
         property bool onTv: false
+        property bool dev: false
+        property var launchParams: ({})
         function note(s) { console.log("note: " + s) }
+        function sendKey(k) {}
         function mark(name) { console.log("mark: " + name) }
         function quit(why) { console.log("quit: " + why) }
     }
-    property QtObject lifecycle: QtObject { signal closing(string reason) }
+    property QtObject frames: QtObject { property bool running: false; function start() {} function stop() { return {} } function now() { return 0 } function input() {} }
+    property QtObject probe: QtObject { function run(files, ms) { console.log("probe " + files) } }
+    property QtObject lifecycle: QtObject { signal closing(string reason); signal relaunched(var params) }
     property QtObject store: QtObject {
         property var settings: ({ motion: Mock.config.motion, theme: root.preset, lang: root.lang, digits: root.digits })
         property var view: ({})
@@ -66,7 +71,7 @@ QtObject {
         signal launched(string appId, bool ok, string error)
         function launch(id, p) { console.log("launch " + id) }
         property QtObject model: QtObject {
-            property var rows: Mock.apps
+            property var rows: Mock.apps.map(function (r) { var m = Object.assign({}, r); m.appId = r.id; return m })   // as AppsModel::normalised
             property int count: rows.length
             function get(i) { return rows[i] }
             function indexOf(id) { for (var i = 0; i < rows.length; i++) if (rows[i].appId === id) return i; return -1 }

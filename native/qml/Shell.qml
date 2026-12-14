@@ -63,7 +63,52 @@ FocusScope {
     // key press: the TV's storage is flash.
     function saveView() { if (home.item) foyer.store.setView("home", home.item.view()) }
     Connections { target: foyer.lifecycle; onClosing: shell.saveView() }
-    Connections { target: Qt.application; onStateChanged: if (Qt.application.state !== Qt.ApplicationActive) shell.saveView() }
+    Connections { target: Qt.application; onStateChanged: {
+        if (foyer.host.dev) foyer.host.note("app state " + Qt.application.state);
+        if (Qt.application.state !== Qt.ApplicationActive) shell.saveView();
+    } }
+
+    // Development packages: a relaunch with {"dev": "down,right,wait:500,shot:apps,fstart,right,right,fstop"} plays
+    // remote keys and records screenshots (data/shot-<name>.jpg) and frame timing (run.log). Ignored otherwise.
+    property var devSteps: []
+    Connections {
+        target: foyer.host; ignoreUnknownSignals: true
+        onLaunchParamsChanged: if (foyer.host.dev && foyer.host.launchParams.dev) shell.devRun(String(foyer.host.launchParams.dev), String(foyer.host.launchParams.tag || ""))
+    }
+    property string devTag: ""
+    property var devKeys: []
+    function devRun(script, tag) { devTag = tag; foyer.host.note("dev start " + tag); devSteps = script.split(","); devNext.interval = 50; devNext.restart(); }
+    Timer {
+        id: devNext
+        onTriggered: {
+            if (!shell.devSteps.length) { foyer.host.note("dev done " + shell.devTag); return; }
+            var s = shell.devSteps.shift().trim(), c = s.split(":")[0], a = s.slice(c.length + 1), gap = 350;
+            var keys = { up: Qt.Key_Up, down: Qt.Key_Down, left: Qt.Key_Left, right: Qt.Key_Right, ok: Qt.Key_Return, back: shell.backKey };
+            if (keys[c] !== undefined) { foyer.host.sendKey(keys[c]); if (foyer.frames.running) { foyer.frames.input(); devKeys.push([Math.round(foyer.frames.now()), c]); } }
+            else if (c === "wait") gap = +a || 500;
+            else if (c === "shot") {
+                var name = a || "shot";
+                shell.grabToImage(function (r) { foyer.host.note("shot " + name + " " + r.saveToFile(foyer.host.dataDir + "/shot-" + name + ".jpg")); }, Qt.size(1280, 720));
+                gap = 600;
+            }
+            else if (c === "fstart") { devKeys = []; foyer.frames.start(); }
+            else if (c === "fstop") { var fr = foyer.frames.stop(); fr.keys = devKeys; foyer.host.note("frames " + (a ? a + " " : "") + JSON.stringify(fr)); }
+            else if (c === "usage") foyer.host.note("usage " + JSON.stringify(foyer.host.usage()));
+            else if (c === "view") foyer.host.note("view " + JSON.stringify(home.item ? home.item.view() : null) + " state " + Qt.application.state);
+            else if (c === "probe") {   // read-only Luna and file probes; a few app icon paths are tested for reading
+                var files = [], m = foyer.apps.model;
+                for (var i = 0; i < m.count && files.length < 6; i++) {
+                    var r = m.get(i), u = String(r.largeIcon || r.icon || "");
+                    if (u.indexOf("file://") === 0) files.push(decodeURIComponent(u.slice(7)));
+                }
+                foyer.probe.run(files, +a || 0);
+            }
+            else if (c === "gap") { gap = 0; devNext.keyGap = +a || 350; }
+            devNext.interval = keys[c] !== undefined ? devNext.keyGap : gap;
+            devNext.restart();
+        }
+        property int keyGap: 350
+    }
 
     // Back goes up a level inside Home. Five presses within three seconds at the top level close Foyer: a way out
     // that always works, whatever state the screen is in.

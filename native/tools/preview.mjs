@@ -82,7 +82,7 @@ const apps = [
   ['netflix', 'Netflix'], ['youtube.leanback.v4', 'YouTube'], ['com.mbc.shahid', 'Shahid'], ['amazon', 'Prime Video'],
   ['com.apple.appletv', 'Apple TV'], ['com.osn.osnplus', 'OSN+'], ['spotify-beehive', 'Spotify'], ['anghami', 'Anghami'],
   ['com.webos.app.browser', 'Web Browser'], ['com.palm.app.settings', 'Settings'],
-].map(([appId, title]) => ({ appId, launchPointId: `${appId}_default`, title, icon: '', largeIcon: '', bgImage: '', bgColor: '', removable: true, systemApp: false }));
+].map(([appId, title]) => ({ id: appId, launchPointId: `${appId}_default`, title, icon: '', largeIcon: '', bgImage: '', bgColor: '', removable: true, systemApp: false }));
 const inputs = [1, 2, 3].map(n => ({ id: `HDMI_${n}`, port: n, label: `HDMI ${n}`, connected: n !== 3, appId: `com.webos.app.hdmi${n}` }));
 
 const now = new Date(2026, 11, 13, 21, 41);

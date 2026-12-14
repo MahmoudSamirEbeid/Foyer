@@ -2,6 +2,7 @@
 #include "platform/Host.h"
 #include "platform/LunaBus.h"
 
+#include <QFileInfo>
 #include <QUrl>
 
 static const QString kAm = QStringLiteral("luna://com.webos.applicationManager/");
@@ -31,15 +32,19 @@ QVariant AppsModel::data(const QModelIndex &index, int role) const
     return QVariant();
 }
 
-// Icon paths arrive as plain file paths; QML wants URLs.
+// Icon paths arrive as plain file paths; QML wants URLs. Measured on the TV: store apps' icons (/media/cryptofs)
+// and some system icons are outside what a Developer Mode app may read, so unreadable paths are dropped here and
+// the card shows its letter tile instead of failing to load.
 QVariantMap AppsModel::normalised(const QVariantMap &p)
 {
     QVariantMap m = p;
     for (const char *k : { "icon", "largeIcon", "bgImage" }) {
         const QString v = m.value(QLatin1String(k)).toString();
-        if (v.startsWith(QLatin1Char('/'))) m.insert(QLatin1String(k), QUrl::fromLocalFile(v).toString());
+        if (v.startsWith(QLatin1Char('/'))) m.insert(QLatin1String(k), QFileInfo(v).isReadable() ? QUrl::fromLocalFile(v).toString() : QString());
     }
     if (!m.contains(QStringLiteral("launchPointId"))) m.insert(QStringLiteral("launchPointId"), m.value(QStringLiteral("id")));
+    // The TV names the app "id"; QML reads rows through get() as well as through roles, and both say "appId".
+    if (m.contains(QStringLiteral("id"))) m.insert(QStringLiteral("appId"), m.value(QStringLiteral("id")));
     return m;
 }
 

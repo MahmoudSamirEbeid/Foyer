@@ -2,6 +2,7 @@
 // Start-up order matters for the launch time: bus and lifecycle first (they answer while QML loads), then the state,
 // strings and theme the first frame needs, then the QML. Everything that is not needed for the first frame waits.
 #include "app/Foyer.h"
+#include "core/BackdropImages.h"
 #include "core/Clock.h"
 #include "core/ContentPack.h"
 #include "core/FrameStats.h"
@@ -12,6 +13,7 @@
 #include "platform/Lifecycle.h"
 #include "platform/LunaBus.h"
 #include "system/Apps.h"
+#include "system/Probe.h"
 #include "system/Tv.h"
 
 #include <QFile>
@@ -27,6 +29,7 @@
 #include <QTimer>
 #include <QUrl>
 #include <cstring>
+#include <memory>
 #include <unistd.h>
 
 QVariantMap Foyer::bus() const { return LunaBus::instance()->status().toVariantMap(); }
@@ -88,6 +91,7 @@ int main(int argc, char **argv)
     LunaBus::instance()->open(host.appId());
     QObject::connect(LunaBus::instance(), &LunaBus::failed, [](const QString &uri, const QString &err) { Host::log(QStringLiteral("refused %1: %2").arg(uri, err)); });
     host.mark(QStringLiteral("bus"));
+    Host::log(QStringLiteral("bus ") + QString::fromUtf8(QJsonDocument(LunaBus::instance()->status()).toJson(QJsonDocument::Compact)));
     Lifecycle lifecycle;
     lifecycle.start();
 
@@ -107,11 +111,12 @@ int main(int argc, char **argv)
     Clock clock(&i18n);
     ContentPack pack(host.appDir() + QStringLiteral("/content"));
     Apps apps; Inputs inputs; Audio audio; Power power; TvSettings tvSettings; FrameStats frames;
+    Probe probe(host.dev());
 
     Foyer foyer;
     foyer.host = &host; foyer.lifecycle = &lifecycle; foyer.store = &store; foyer.theme = &theme; foyer.i18n = &i18n;
     foyer.clock = &clock; foyer.pack = &pack; foyer.apps = &apps; foyer.inputs = &inputs; foyer.audio = &audio;
-    foyer.power = &power; foyer.tvSettings = &tvSettings; foyer.frames = &frames;
+    foyer.power = &power; foyer.tvSettings = &tvSettings; foyer.frames = &frames; foyer.probe = &probe;
 
     // Close: QML saves its view in its own handler on lifecycle.closing; this one was connected first, so it only
     // schedules the write and exit for after the signal has reached QML. A watchdog makes sure the process is gone
@@ -127,19 +132,32 @@ int main(int argc, char **argv)
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("foyer"), &foyer);
+    engine.addImageProvider(QStringLiteral("backdrop"), new BackdropImages);   // the engine owns it
     host.mark(QStringLiteral("engine"));
     engine.load(QUrl::fromLocalFile(host.appDir() + QStringLiteral("/qml/main.qml")));
     host.mark(QStringLiteral("loaded"));
     if (engine.rootObjects().isEmpty()) { Host::log(QStringLiteral("QML failed to load")); return 2; }
     if (auto *win = qobject_cast<QQuickWindow *>(engine.rootObjects().first())) {
         frames.attach(win);
-        auto *once = new QMetaObject::Connection;
+        // frameSwapped comes from the render thread, so several calls can already be queued when the first one runs:
+        // the connection is shared and the work done once (deleting it in the first call crashed the second).
+        auto once = std::make_shared<QMetaObject::Connection>();
         *once = QObject::connect(win, &QQuickWindow::frameSwapped, &host, [&host, once] {
-            QObject::disconnect(*once); delete once;
+            if (!*once) return;
+            QObject::disconnect(*once);
+            *once = QMetaObject::Connection();
             host.mark(QStringLiteral("firstFrame"));
-            Host::log(QStringLiteral("first frame %1").arg(host.timings().value(QStringLiteral("firstFrame")).toString()));
+            Host::log(QStringLiteral("first frame %1 ms; marks %2").arg(host.timings().value(QStringLiteral("firstFrame")).toString(),
+                QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(host.timings())).toJson(QJsonDocument::Compact))));
         }, Qt::QueuedConnection);
     }
+
+    // A relaunch (the app's icon, the Home key once Foyer is the home, or a launch with parameters) brings the
+    // window forward; QML reads the new parameters from host.launchParams.
+    QObject::connect(&lifecycle, &Lifecycle::relaunched, &host, [&host, &engine](const QVariantMap &params) {
+        host.setLaunchParams(params);
+        if (auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0))) { w->show(); w->raise(); w->requestActivate(); }
+    });
 
     // Services that are not needed for the first frame start right after it is scheduled.
     QTimer::singleShot(0, [&] { apps.start(); inputs.start(); audio.start(); power.start(); });

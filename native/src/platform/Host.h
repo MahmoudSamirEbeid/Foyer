@@ -11,6 +11,8 @@ class Host : public QObject {
     Q_PROPERTY(QString appDir READ appDir CONSTANT)
     Q_PROPERTY(QString dataDir READ dataDir CONSTANT)
     Q_PROPERTY(bool onTv READ onTv CONSTANT)
+    Q_PROPERTY(bool dev READ dev CONSTANT)
+    Q_PROPERTY(bool bakesScrim READ bakesScrim CONSTANT)   // image://backdrop is available (BackdropImages)   // a development package (built with --dev): accepts test commands
     Q_PROPERTY(QVariantMap launchParams READ launchParams NOTIFY launchParamsChanged)
     Q_PROPERTY(QVariantMap timings READ timings NOTIFY timingsChanged)
 public:
@@ -20,6 +22,9 @@ public:
     QString version() const { return m_version; }
     QString appDir() const { return m_appDir; }
     QString dataDir() const { return m_dataDir; }
+    bool dev() const { return m_dev; }
+    bool bakesScrim() const { return true; }
+    static bool verbose();   // development package: extra detail in run.log
     bool onTv() const { return m_onTv; }
     QVariantMap launchParams() const { return m_params; }
     QVariantMap timings() const { return m_timings; }
@@ -36,6 +41,8 @@ public:
     Q_INVOKABLE QString readText(const QString &path) const;
     Q_INVOKABLE QString fileUrl(const QString &path) const;
     Q_INVOKABLE void quit(const QString &why);
+    // Development packages only: delivers a key press and release to Foyer's own window, as the remote would.
+    Q_INVOKABLE void sendKey(int key);
 
 signals:
     void launchParamsChanged();
@@ -43,6 +50,6 @@ signals:
 
 private:
     QString m_appId, m_version, m_appDir, m_dataDir;
-    bool m_onTv = false;
+    bool m_onTv = false, m_dev = false;
     QVariantMap m_params, m_timings;
 };

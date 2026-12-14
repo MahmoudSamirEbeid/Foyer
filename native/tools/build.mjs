@@ -7,6 +7,7 @@
                            libraries made from native/stubs/needed-symbols.txt (CI). Default: tv when present.
        --jobs N            compile N files at once (default 1, to keep the machine quiet)
        --pack DIR          add a content pack (a folder with pack.js); the staged app and IPK are then private
+       --dev               mark the package as a development build (accepts test commands on relaunch)
        --ipk               package the staged app as an IPK with ares-package (then make bin/foyer executable)
        --lint              run qmllint on every QML file
        --needed            rewrite native/stubs/needed-symbols.txt from the binary (needs --libs tv)
@@ -177,6 +178,8 @@ async function stage(bin, packDir) {
   fs.rmSync(dir, { recursive: true, force: true }); mkdir(path.join(dir, 'bin'));
   fs.copyFileSync(bin, path.join(dir, 'bin/foyer')); fs.chmodSync(path.join(dir, 'bin/foyer'), 0o755);
   fs.writeFileSync(path.join(dir, 'appinfo.json'), JSON.stringify(info, null, 2) + '\n');
+  /* a development package accepts test commands on relaunch (keys, screenshots, frame timing); never a release */
+  if (args.includes('--dev')) fs.writeFileSync(path.join(dir, 'dev.json'), '{"note":"development package"}\n');
   for (const f of ['icon.png', 'largeIcon.png']) fs.copyFileSync(path.join(root, 'webos', f), path.join(dir, f));
   fs.cpSync(path.join(NATIVE, 'qml'), path.join(dir, 'qml'), { recursive: true });
   for (const id of fs.readdirSync(path.join(root, 'themes'))) {

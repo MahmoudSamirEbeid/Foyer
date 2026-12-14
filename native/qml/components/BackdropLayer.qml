@@ -5,6 +5,9 @@ Image {
     id: layer
     property int fadeMs: 500
     property bool mirrored: false
+    // The picture asked for, as Backdrop wrote it: the engine rewrites image:// URLs (percent-decoding them), so
+    // comparing with source fails for those (measured on the TV: the backdrop never appeared).
+    property string want: ""
     signal ready()
 
     anchors.fill: parent

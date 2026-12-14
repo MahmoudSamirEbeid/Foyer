@@ -3,11 +3,19 @@
 
 #include <QDateTime>
 #include <QFile>
+#include <QJSValue>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSaveFile>
 
 static const char kFormat[] = "foyer-native-state/1";
+
+// A JavaScript object passed from QML arrives as a QJSValue inside the QVariant, which the JSON writer turns into
+// null (measured on the TV: the saved view was null). Convert it to plain maps and lists first.
+static QVariant plain(const QVariant &v)
+{
+    return v.userType() == qMetaTypeId<QJSValue>() ? v.value<QJSValue>().toVariant() : v;
+}
 
 Store::Store(const QString &path, QObject *parent) : QObject(parent), m_path(path)
 {
@@ -31,8 +39,9 @@ void Store::load()
     m_restored = true;
 }
 
-void Store::set(const QString &key, const QVariant &value)
+void Store::set(const QString &key, const QVariant &raw)
 {
+    const QVariant value = plain(raw);
     if (m_settings.value(key) == value) return;
     m_settings.insert(key, value);
     emit settingsChanged();
@@ -47,8 +56,9 @@ void Store::replaceSettings(const QVariantMap &all)
     touch();
 }
 
-void Store::setView(const QString &key, const QVariant &value)
+void Store::setView(const QString &key, const QVariant &raw)
 {
+    const QVariant value = plain(raw);
     if (m_view.value(key) == value) return;
     m_view.insert(key, value);
     emit viewChanged();
