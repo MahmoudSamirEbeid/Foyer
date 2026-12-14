@@ -50,10 +50,10 @@ carries one of these labels:
 | Home button opens Foyer from any app | **Yes, with no helper** | Foyer is the Home key's app in the settings record `general.defaultApps.home`, and declares `appCategory: ["home"]`. The TV itself starts Foyer. | Measured in Stage 5 (2 of 2 presses from another app); not kept on: needs approval |
 | Home button opens Foyer while LG Home is in front | **No** | LG Home keeps the Home key while it is in front, with or without the record | Measured in Stage 5 |
 | Return to Foyer, not LG Home, when an app exits | Only with a watcher | The TV shows its idle app, LG Home (system profile, read-only). A watcher that only follows the app in front, without taking the remote, can open Foyer when LG Home comes forward. | Measured: LG Home 1.0 s after the screen emptied, record on Foyer. The watcher is not built as a separate mode |
-| Foyer at power-on | Partly | The owner sets Power On Screen to the last input in LG's settings, and Foyer registers itself as an input | Source; registration works on this firmware per one report |
+| Foyer at power-on | Partly | The owner sets Power On Screen to the last input in LG's settings, and Foyer registers itself as an input | Source; registration works on this firmware per one report. Superseded by Stage 6: `powerOnScreen` offers only `todays` and `liveTv`, so not by configuration |
 | Ambient Mode instead of LG's screensaver | Only while Foyer is in front | Foyer answers the TV's screensaver request with "not now" and shows its own Ambient Mode | Measured (Stage 2 results below); LG's saver over other apps cannot be replaced without root |
 | LG Home never shown | Close to it | The routes above together; LG Home still runs in the background | Inferred |
-| LG Home removed from memory | **No** | The TV keeps it alive by design: a keep-alive list, a re-preload within about 10 s, and an idle relaunch | Source; measured on this TV (14 Dec 2026): 24–32 MB resident plus 15–18 MB swapped out, about 1.2% of a core, whichever app is in front |
+| LG Home removed from memory | **No** | The TV keeps it alive by design: a keep-alive list, a re-preload within about 10 s, and an idle relaunch | Source; measured on this TV (14 Dec 2026): 24–32 MB resident plus 15–18 MB swapped out, about 1.2% of a core, whichever app is in front. Stage V0: with its preload off (`permanent: true`), LG Home is absent after a restart until the first app exit, when SAM starts it as the idle app |
 | LG Home deleted from storage | **No** | It sits on the read-only, signed system image. Deleting it needs root and firmware modification, which this project does not do. | Source |
 | Home button rerouted by system setting | **Yes** | `setDefaultApp` is refused, but the same record can be written through `settingsservice/setSystemSettings` | Measured in Stage 5 |
 | Home key given back to LG Home with no Foyer process | **Yes** | A one-shot scheduled entry in the TV's activity manager writes the original record (trial mode's lease) | Measured in Stage 6, also after the creating app was removed |
@@ -281,6 +281,9 @@ no app.
 
 ### Stage 4. Power-on to Foyer
 
+> **Superseded in part (Stage 6):** `powerOnScreen` offers only `todays` and `liveTv`, so the "Last input" set-up below is not
+> available on this firmware. Stage 4 was never started.
+
 - **Parts:**
   - The owner sets Power On Screen to "Last input" in LG's settings, under General › System › Additional Settings ›
     Home Settings.
@@ -305,7 +308,8 @@ The owner approved three tests, each tried once, read back and restored at once,
 
 All three were done on 14 Dec 2026 with native 0.5.1. All are **Measured**. Every value was read back afterwards as
 the TV's own: the Home record `{"MembershipApp":"com.webos.app.overlaymembership"}` with no `home` entry,
-`lastAppHandlerPolicy` `"idleApp"`, and `disableHome` `false`.
+`lastAppHandlerPolicy` `"idleApp"`, and `disableHome` `false`. The Home record's read-back was misleading: the
+stored `home` value came back at the next restart (Stage V0). The record now reads `"home": null`.
 
 #### How each test was made safe
 
@@ -374,6 +378,9 @@ Foyer's 176 ticks are the rest of its start-up (pictures, app list). Settled, Fo
 
 #### The questions this stage had to answer
 
+> Answers as of Stage 5. Stage V0 later showed that LG Home's preload can be switched off permanently without root, and
+> that the record survives restarts (`system-replacement-feasibility.md`, "Stage V0: measured results").
+
 - **Can Foyer become the actual default system launcher?** Partly. It can be the Home key's app, the record the TV
   reads when Home is pressed. It cannot be:
   - the idle app shown when an app exits (system profile `idleApp`, read-only);
@@ -398,11 +405,11 @@ Foyer's 176 ticks are the rest of its start-up (pictures, app list). Settled, Fo
   taken. Two cases remain:
   - After an app exits, LG Home is shown, and pressing Home there stays in LG Home. Only a watcher can send the owner
     to Foyer then. It would follow the app in front over Luna and would not need the remote (observer cost:
-    2.1–2.6 MB, 5 ms of CPU a minute).
+    2.4–2.6 MB, 5 ms of CPU a minute).
   - Power-on and the record's survival across a restart are untested. Home Chooser reports the record can be lost at
     boot, which fails safe to LG Home.
 - **Does the system-level route reduce RAM, CPU and swap?**
-  - Against the Stage 3 relay: yes. It saves the helper (2.1–2.6 MB resident, 0.8 MB swapped, 5 ms of CPU a minute)
+  - Against the Stage 3 relay: yes. It saves the helper (2.4–2.6 MB resident, 0.8 MB swapped, 5 ms of CPU a minute)
     and the risk of holding the remote.
   - Against stock LG Home: no. LG Home's 28–38 MB plus 14–19 MB of swap stay. Each Home press costs Foyer a cold start
     (3.07 CPU-s) instead of LG Home's resume (1.33 CPU-s). Foyer then costs 45 MB while it is open and nothing once
@@ -555,8 +562,8 @@ These are out of scope for this project:
 
 LG Home lives at `/usr/palm/applications/com.webos.app.home` on the read-only, signed system image. Its size there is
 about 28.7 to 48 MB (Source: copies made on similar firmware). It cannot be deleted, moved or compressed without root
-and firmware changes. There is nothing to approve here. The saving is zero unless the project changes its rules on
-root, which it does not plan to.
+and firmware changes. There is nothing to approve here. The saving is zero without a firmware modification
+(`system-replacement-feasibility.md`, "Storage").
 
 ## Advertising and data collection
 
@@ -584,7 +591,7 @@ While the PS5 or any HDMI source is in front:
 - Foyer has no process: the TV closes it (`memoryReclaim`) the moment another app launches. Measured with the proof of
   concept and again with native 0.4.0; not yet measured during a real PS5 session.
 - The helper from Stage 3, if approved, waits on the remote's input. Its read-only observer measured 1.2–1.5 MB
-  resident and 0.07% of one core over 12 minutes (as a separate program; the in-Foyer figure is under Observer
+  resident and 0.07% of one core over 15 minutes (as a separate program; the in-Foyer figure is under Observer
   results). In relay mode it passes every key through unchanged except Home.
 - Ambient Mode never runs: it is part of Foyer, which has no process while a game or input is in front.
 - No notifications are shown, including Diwan's prayer times.

@@ -39,7 +39,7 @@ service.
   |  (src/system)                    \     |     /                                 |
   |  C++ platform        LunaBus: libluna-service2 opened at run time, on Qt's     |
   |  (src/platform)      GLib main loop. Calls, subscriptions, cancel.             |
-  |  C++ core            Store (state.json)  ThemeEngine  I18n  Clock  Hijri       |
+  |  C++ core            Store (state.json)  ThemeEngine  I18n  Clock (Hijri, ICU) |
   |  (src/core)          ContentPack (pack.js read in a sandboxed JS engine)       |
   +-------------------------------------------------------------------------------+
         | dlopen                                   | links (dynamic)
@@ -96,8 +96,10 @@ reality labels already do. A capability is marked real only after it has been te
 | Fonts (`fonts/*.woff2`, OFL) | Converted to TTF at build time, Latin and Arabic files merged per family. Qt 5.12 on the TV cannot read WOFF2, and it picks one file per family name. |
 | Settings backup (`foyer-settings/1`) | Same format, same validator. |
 
-Hijri dates need their own code: the web build uses the browser's `Intl` Umm al-Qura calendar, which Qt 5.12 does not
-have. `Hijri` uses the published Umm al-Qura month table.
+Hijri dates: the web build uses the browser's `Intl` Umm al-Qura calendar, which Qt 5.12 does not have. The native
+`Clock` (`native/src/core/Clock.cpp`) loads the TV's own ICU library at run time (`libicui18n.so.<version>`, found with
+`dlopen`) and formats the `islamic-umalqura` calendar with it, as the web build does. If ICU is not found, no Hijri date
+is shown.
 
 ### Build
 
@@ -107,7 +109,8 @@ have. `Hijri` uses the published Umm al-Qura month table.
 - `moc` comes from the same Qt release (5.12's moc output does not compile against newer Qt, and the other way round).
 - Linking:
   - On a developer machine, the build links against the TV's own Qt libraries, copied once from the TV with
-    `native/tools/pull-tv-libs.sh`. They never enter Git.
+    the developer tools (`ares-novacom`, base64 with an md5 check) into `.cache/native-toolchain/tvlib/`. There is no
+    script for this. They never enter Git.
   - In CI, it links against stub libraries generated from `native/stubs/needed-symbols.txt`. That file is the list of
     Qt symbols the program uses, with their versions. The resulting binary is checked for architecture, ABI, ELF
     interpreter and dependencies.
@@ -173,5 +176,5 @@ there is activated without its own safety review and your separate approval.
 | A firmware update narrows the bus permissions | The web build remains a working fallback; `LunaBus` logs every refused call with its error |
 | The Luna library changes | Functions are looked up at run time; a missing one fails at start with a logged error, not a crash |
 | Developer Mode expiry removes the app | Same as today; documented in `docs/install.md` |
-| Qt 5.12 limits (no WOFF2, no `Intl`, ES2016 JavaScript) | Fonts converted at build; Hijri in C++; JavaScript lowered by esbuild with polyfills |
+| Qt 5.12 limits (no WOFF2, no `Intl`, ES2016 JavaScript) | Fonts converted at build; Hijri through the TV's ICU; JavaScript lowered by esbuild with polyfills |
 | Desktop development without a TV | The QML loads on a desktop with stand-in services for layout work; the TV is still the only place results count |

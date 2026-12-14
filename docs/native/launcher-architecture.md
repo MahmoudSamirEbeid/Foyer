@@ -129,7 +129,7 @@ These use the TV's own launcher mechanisms. LG Home keeps its other roles.
 | N1. The Home key's app: `general.defaultApps.home` = Foyer, with `appCategory: ["home"]` | SAM starts Foyer for the Home key, from any app except LG Home itself | Measured (Stage 5); kept on only in the attended trial |
 | N2. On-demand native lifecycle: SAM launches, relaunches and closes Foyer (`memoryReclaim`) | No Foyer process between uses | Measured |
 | N3. Foyer's own window policies (Home and Back keys while Foyer is in front) | Foyer keeps the keys only while it is in front | Measured (Stage 1) |
-| N4. Store distribution (LG Content Store) instead of Developer Mode | Removes the Developer Mode expiry risk; the role stays as N1 | Inferred; depends on LG's acceptance of a native launcher |
+| N4. Store distribution (LG Content Store) instead of Developer Mode | Would remove the Developer Mode expiry risk | **Not available:** the Store accepts web apps only (LG developer documentation; `system-replacement-feasibility.md`) |
 | N5. LG's own Home settings (`homePromotion`, `aiNudge`, `screenSaverAd`, set in LG's menu) | Less background work by LG Home; does not replace it | Settings exist (read); effect not measured |
 
 ### 3. External workarounds (not approved as the permanent architecture)
@@ -144,7 +144,7 @@ These use the TV's own launcher mechanisms. LG Home keeps its other roles.
 
 ## What genuine replacement would require
 
-The levels below build on each other. They are not approved; each needs root, which needs the owner's explicit approval. How to obtain root was not researched; project rule.
+The levels below build on each other. They are not approved; each needs root, which needs the owner's explicit approval. Root availability for this firmware was researched afterwards (research only, nothing downloaded or run): `system-replacement-feasibility.md`.
 
 | Level | What changes | Persistent or re-applied | Result | Remaining LG Home |
 |---|---|---|---|---|
