@@ -1,6 +1,8 @@
 # 11. Remaining roadmap and exact continuation point
 
-This page is the work queue. It covers:
+**Superseded priorities, 14 Dec 2026.** [Permanent replacement is P0](../native/delivery.md). T1 and T9 are complete. T2 has process evidence only. T3 is deferred. T5 and T6 remain deferred except for regressions. The helper and lease activation commands below have been retired.
+
+The original handover queue covers the following.
 
 1. where the project stands against the owner's objective;
 2. the authorisation boundaries as they stand now;

@@ -1,5 +1,15 @@
 # Native Foyer: replacing LG Home
 
+## P0 update · 14 Dec 2026
+
+**Verified** on the installed native 0.5.1 development rebuild. The native role check and the host tool both returned stock Home and stock idle. One other category was present. An offline comparison using that response preserved the unrelated category. Real reassignment is untested. Home read null, preload enabled, Stage 5 journal empty, trial off and both lease names absent. No settings changed. Evidence is local in `private/tv-evidence/p0/`.
+
+**Source.** The TV build no longer links the helper or exposes its detached commands. Old trial recovery and lease cancellation remain, without lease creation or renewal. Ordinary app launches exclude LG Home. Three Home presses now request recovery only if both live roles still belong to LG Home. A failed or ambiguous check cannot launch it. The gesture itself was not exercised. The removal tool requires a successful stock profile check through development Foyer and verified Home recovery. This is insufficient to authorise removal of a future boot target.
+
+**Verified storage.** The owner approved removal of five obsolete Foyer prototypes. Their application directories totalled 8,304 KiB by `du -sk` and disappeared after uninstall. Exactly five IDs disappeared. Native and web Foyer remained installed. Net free-space change was not measured.
+
+The following is historical. Helper, scheduled trial and delayed key commands are retired. See [P0 delivery](delivery.md).
+
 Status, 14 Dec 2026:
 
 - **Stage 0** (read-only probes): done.
