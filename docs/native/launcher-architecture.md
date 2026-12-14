@@ -14,6 +14,8 @@ Reference TV: LG 55NANO80T6A, webOS 25, firmware 33.31.75, Developer Mode, not r
 
 Nothing was written to the TV for this study. Nothing that would change state was called, such as `enableProfile`, `disableProfile` or `blockSystemApp`. Nothing was rooted.
 
+The root-based route, studied in full and still research only, is in `system-replacement-feasibility.md`.
+
 ## Short answer
 
 **Not on this TV with its current permissions.** The launcher role on webOS 25 has six parts, and LG Home holds every one of them.

@@ -23,6 +23,10 @@ Status, 14 Dec 2026:
   - Without root, only the Home key's app can be Foyer.
   - The compositor's home app, the idle app, the boot app, keep-alive and preload all need root.
   - A system app identity, or LG Home's own ID, is out of reach even with root, short of firmware changes.
+- **Feasibility study of genuine replacement** (14 Dec 2026, research only): `system-replacement-feasibility.md`.
+  - Root is reported possible on 33.31.75 by one public method, untested here.
+  - A "root once, configure once" design with no boot hook is plausible but unproven on webOS 10.3.2.
+  - It is proposed in staged, separately approved steps.
 
 Each stage that changes TV state runs only after its own safety review and the owner's separate approval. That
 includes stages that are easy to undo.
