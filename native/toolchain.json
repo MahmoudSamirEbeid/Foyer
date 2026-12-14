@@ -1,0 +1,166 @@
+{
+  "about": "Free, pinned downloads for building native Foyer. Every file is checked against its SHA-256 before use. Nothing here is committed: the files go to the toolchain folder (FOYER_TOOLCHAIN, default .cache/native-toolchain). On Windows only the files in winMembers are extracted; on Linux whole archives are extracted, so the Linux tools find their libraries.",
+  "qtVersion": "5.12.12",
+  "downloads": [
+    {
+      "id": "zig",
+      "hosts": [
+        "win32-x64"
+      ],
+      "url": "https://ziglang.org/download/0.17.1/zig-x86_64-windows-0.17.1.zip",
+      "sha256": "b03f477a1943673e02aca0f570e8030dffd536ce1f45cbc4d3326ec31159562e",
+      "size": 100343666,
+      "to": "zig",
+      "stripTop": true,
+      "licence": "MIT"
+    },
+    {
+      "id": "zig",
+      "hosts": [
+        "linux-x64"
+      ],
+      "url": "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz",
+      "sha256": "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a",
+      "size": 57411036,
+      "to": "zig",
+      "stripTop": true,
+      "licence": "MIT"
+    },
+    {
+      "id": "qt-headers",
+      "hosts": [
+        "win32-x64",
+        "linux-x64"
+      ],
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt5_51212/qt.qt5.51212.gcc_64/5.12.12-0-202111241434qtbase-Linux-RHEL_7_4-GCC-Linux-RHEL_7_4-X86_64.7z",
+      "sha256": "479f5d51b9c82030102f8f058f82c767d77bf1b64669a282096c9d85829c3a49",
+      "size": 37750225,
+      "to": "qt-linux",
+      "use": "Qt headers for every host; moc on Linux hosts",
+      "licence": "LGPL-3.0 (Qt)",
+      "winMembers": [
+        "5.12.12/gcc_64/include"
+      ]
+    },
+    {
+      "id": "qt-declarative-headers",
+      "hosts": [
+        "win32-x64",
+        "linux-x64"
+      ],
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt5_51212/qt.qt5.51212.gcc_64/5.12.12-0-202111241434qtdeclarative-Linux-RHEL_7_4-GCC-Linux-RHEL_7_4-X86_64.7z",
+      "sha256": "e229b821a79fbc12f0cb4e670d0b8ad66a2837ded888937ed03102a5568b6432",
+      "size": 8958272,
+      "to": "qt-linux",
+      "use": "QtQml and QtQuick headers for every host; qmllint on Linux hosts",
+      "licence": "LGPL-3.0 (Qt)",
+      "winMembers": [
+        "5.12.12/gcc_64/include"
+      ]
+    },
+    {
+      "id": "qt-icu-linux",
+      "hosts": [
+        "linux-x64"
+      ],
+      "url": "https://download.qt.io/online/qtsdkrepository/linux_x64/desktop/qt5_51212/qt.qt5.51212.gcc_64/5.12.12-0-202111241434icu-linux-Rhel7.2-x64.7z",
+      "sha256": "abde49669f1285a18bfff58dd4b286482de568fd0b5f7dae7b48cc01003aad6c",
+      "size": 7858107,
+      "to": "qt-linux",
+      "use": "ICU 56 libraries that the Linux qmllint needs to start (Linux hosts only)",
+      "licence": "ICU (Unicode)"
+    },
+    {
+      "id": "qt-base-mingw",
+      "hosts": [
+        "win32-x64"
+      ],
+      "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_51212/qt.qt5.51212.win32_mingw73/5.12.12-0-202111241434qtbase-Windows-Windows_7-Mingw73-Windows-Windows_7-X86.7z",
+      "sha256": "329a8523bef36913705cfde3fc45c3552e01ebf6b4bd17fdc35b475524f05c6b",
+      "to": "qt-mingw",
+      "use": "moc (all builds); Qt5Gui, ANGLE and the Windows platform plugin for the local QML preview",
+      "licence": "LGPL-3.0 (Qt)",
+      "winMembers": [
+        "5.12.12/mingw73_32/bin/moc.exe",
+        "5.12.12/mingw73_32/bin/Qt5Core.dll",
+        "5.12.12/mingw73_32/bin/Qt5Network.dll",
+        "5.12.12/mingw73_32/bin/Qt5Gui.dll",
+        "5.12.12/mingw73_32/bin/libEGL.dll",
+        "5.12.12/mingw73_32/bin/libGLESv2.dll",
+        "5.12.12/mingw73_32/plugins/platforms/qwindows.dll",
+        "5.12.12/mingw73_32/plugins/imageformats/qjpeg.dll",
+        "5.12.12/mingw73_32/bin/Qt5Widgets.dll"
+      ]
+    },
+    {
+      "id": "qt-declarative-mingw",
+      "hosts": [
+        "win32-x64"
+      ],
+      "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_51212/qt.qt5.51212.win32_mingw73/5.12.12-0-202111241434qtdeclarative-Windows-Windows_7-Mingw73-Windows-Windows_7-X86.7z",
+      "sha256": "ce12581316746b2b5e46d2569d2ba022dd6b1883d4312cae3f6f9c461a222370",
+      "to": "qt-mingw",
+      "use": "qmllint (all builds); qmlscene and the QtQuick modules for the local QML preview",
+      "licence": "LGPL-3.0 (Qt)",
+      "winMembers": [
+        "5.12.12/mingw73_32/bin/qmllint.exe",
+        "5.12.12/mingw73_32/bin/Qt5Qml.dll",
+        "5.12.12/mingw73_32/bin/qmlscene.exe",
+        "5.12.12/mingw73_32/bin/Qt5Quick.dll",
+        "5.12.12/mingw73_32/qml/QtQuick.2",
+        "5.12.12/mingw73_32/qml/QtQuick/Window.2"
+      ]
+    },
+    {
+      "id": "mingw-runtime",
+      "hosts": [
+        "win32-x64"
+      ],
+      "url": "https://download.qt.io/online/qtsdkrepository/windows_x86/desktop/qt5_51212/qt.qt5.51212.win32_mingw73/5.12.12-0-202111241434i686-7.3.0-release-posix-dwarf-rt_v5-rev0-runtime.7z",
+      "sha256": "7add12c1aad6781cc8f2700a636e28aae52a21f331f118850e12b1fba876a205",
+      "size": 400970,
+      "to": "qt-mingw",
+      "use": "The three MinGW DLLs that moc.exe and qmllint.exe need",
+      "licence": "GPL-3.0 with the GCC Runtime Library Exception; MinGW-w64 runtime (ZPL, MIT)"
+    },
+    {
+      "id": "khronos-gl2",
+      "hosts": [
+        "win32-x64",
+        "linux-x64"
+      ],
+      "url": "https://raw.githubusercontent.com/KhronosGroup/OpenGL-Registry/e8f7cd0e35ac8d6f5667a021ff83d04b1fec41ef/api/GLES2/gl2.h",
+      "sha256": "ba5e8e1755642efeb2d0f34b4cfe261cdbf6471e7763a40c7de10dff4c3c4921",
+      "size": 42930,
+      "file": "gles/GLES2/gl2.h",
+      "use": "OpenGL ES 2 headers that Qt includes in ES2 mode (Khronos)",
+      "licence": "MIT"
+    },
+    {
+      "id": "khronos-gl2platform",
+      "hosts": [
+        "win32-x64",
+        "linux-x64"
+      ],
+      "url": "https://raw.githubusercontent.com/KhronosGroup/OpenGL-Registry/43aad35cba1b76ea1f33f8d6234fa57ae8e2fbbe/api/GLES2/gl2platform.h",
+      "sha256": "f5da0747540a50be5f44aad264aae45bdf157a192c40f17487dd9a2f99c71b6c",
+      "size": 642,
+      "file": "gles/GLES2/gl2platform.h",
+      "use": "OpenGL ES 2 headers that Qt includes in ES2 mode (Khronos)",
+      "licence": "Apache-2.0"
+    },
+    {
+      "id": "khronos-khrplatform",
+      "hosts": [
+        "win32-x64",
+        "linux-x64"
+      ],
+      "url": "https://raw.githubusercontent.com/KhronosGroup/EGL-Registry/57b4876de0f33677ece92dd9de0ef105ce69139d/api/KHR/khrplatform.h",
+      "sha256": "7b1e01aaa7ad8f6fc34b5c7bdf79ebf5189bb09e2c4d2e79fc5d350623d11e83",
+      "size": 11131,
+      "file": "gles/KHR/khrplatform.h",
+      "use": "OpenGL ES 2 headers that Qt includes in ES2 mode (Khronos)",
+      "licence": "MIT"
+    }
+  ]
+}

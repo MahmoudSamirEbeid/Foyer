@@ -34,6 +34,8 @@ export const T = {
   tmdb: ['Film and series data and artwork from TMDB. This prototype uses the TMDB API but is not endorsed or certified by TMDB. Where to watch: JustWatch via TMDB, Egypt, checked 13 Dec 2026.', 'بيانات وصور الأفلام والمسلسلات من TMDB. يستخدم هذا النموذج واجهة TMDB دون اعتماد منها. أماكن المشاهدة: JustWatch عبر TMDB، مصر، بتاريخ ١٣ ديسمبر ٢٠٢٦.'],
   photo: ['Photo', 'صورة'], back: ['Back', 'رجوع'], launching: ['Opening', 'جارٍ فتح'], openFailed: ['The TV did not open it', 'لم يفتحه التلفاز'], openTimeout: ['The TV did not answer in time. Try again.', 'لم يستجب التلفاز في الوقت المناسب. حاول مرة أخرى.'],
   notOnTV: ['Not on this TV', 'غير موجود على هذا التلفاز'], notOnTVSub: ['Install it from the LG Content Store, then open it from here.', 'ثبّته من متجر LG، ثم افتحه من هنا.'], switching: ['Switching to', 'التحويل إلى'],
+  /* the native app's Home when the TV gives no app list */
+  appsRefused: ['The TV did not let Foyer read its list of apps.', 'لم يسمح التلفاز لـ Foyer بقراءة قائمة التطبيقات.'], appsNone: ['No apps to show yet.', 'لا توجد تطبيقات لعرضها بعد.'],
   sample: ['sample', 'نموذج'], sampleBadge: ['Sample', 'عيّنة'],
 
   /* weather */
