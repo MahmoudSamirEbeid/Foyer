@@ -182,6 +182,14 @@ Before the tests, the Home record read without `"home"`, the TV's own value. Aft
 
 **Untested** in T1: a genuinely missing key, an orphaned Foyer target, write failure, trial recovery and restart durability of this build. The fourth-attempt LG ID fallback in LauncherTest applies only when the original key was absent. An explicit null stays null.
 
+### Attended Store test · 14 Dec 2026
+
+**Verified** the first input check found HDMI 1, so the restart was held. After the owner selected Live TV, current, last and physical last input all read DTV. The preload policy was saved locally, temporarily disabled and read back. Home stayed explicitly null. One approved software restart followed. Process snapshots at 69, 87 and 103 seconds of uptime showed no LG Home process. This is a software restart with Home left at its stock target. It does not test power-on by remote.
+
+The owner could not open the Store directly without Home. The Apps key mapping in the source does not establish an accessible route on the owner's remote. On request, Foyer launched `com.webos.app.discovery` through SAM. Just before launch the post-restart policy read disabled and the Home key record read null. Foyer logged `memoryReclaim`. At 201, 218, 254, 292 and 335 seconds of uptime, the Store was running and neither LG Home nor native Foyer appeared in process snapshots. These are samples, not continuous observation.
+
+**Verified restoration** in the same session. The permanent preload policy was set back to enabled and read back true. Home remained explicitly null with unchanged membership and an empty Stage 5 journal. No second restart. The owner requested process evidence only. Discovery, regional catalogue, authentication, installation, update, removal, notifications, licensing and DRM remain unverified with LG Home absent. Raw evidence stays local in `private/tv-evidence/t1/`.
+
 ### Resources
 
 LG Home's own cost after a restart, in the background (Verified):

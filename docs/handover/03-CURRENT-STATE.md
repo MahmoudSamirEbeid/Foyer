@@ -4,6 +4,8 @@
 
 **Verified** at T1. Native 0.5.1 was reinstalled with the null restore fix and recovery guards. Stage 5 passed, Home is explicitly null, membership unchanged, preload enabled, trial off and both lease names absent. No restart. See [T1 evidence](../native/system-replacement-feasibility.md#t1-follow-up-14-dec-2026) and [delivery decisions](../native/delivery.md). The original snapshot below predates this update.
 
+**T2 update.** The owner switched from HDMI 1 to Live TV before one approved software restart. Foyer opened the Store at the owner's request. The Store process ran with LG Home and Foyer absent in sampled reads. Only process checks count. Store functionality and the rest of T2 remain open. Preload was restored and read back enabled, Home null, membership unchanged. T3 is deferred pending compatibility testing. See [attended Store test](../native/system-replacement-feasibility.md#attended-store-test--14-dec-2026).
+
 This page separates three things that are easy to confuse:
 
 1. what is in the repository;
