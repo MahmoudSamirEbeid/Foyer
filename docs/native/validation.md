@@ -1,5 +1,14 @@
 # Native Foyer: validation on the TV
 
+## Final TV cleanup
+
+14 Dec 2026. Development and testing ended at the owner's request. This supersedes the installation instructions and earlier status below.
+
+- Before removal, both launcher profiles pointed to LG Home. The Home setting was explicitly null, membership unchanged, preload enabled, last-app policy `idleApp` and `disableHome` false. No setting needed another write. The Stage 5 journal was empty, the trial was off and both recovery activity names were absent.
+- Closed native Foyer and confirmed LG Home was running. The webOS uninstaller removed the web and native packages. Exactly those two entries disappeared. The five prototypes were already absent.
+- Subsequent checks found no Foyer ID in the developer application list, no matching process or helper, and no Foyer-named application, package, service, data or cache path in developer storage. The known temporary capture was absent. The owner confirmed that pressing Home opened a responsive LG Home.
+- The checks cannot certify individual records in shared web storage or inaccessible system locations. No shared cache was cleared. Developer Mode, unrelated apps, accounts and settings were left alone. The local recovery archive passed its SHA-256 check.
+
 These checks decide whether the native app may replace the web build. Every result is measured on the reference TV
 (LG 55NANO80T6A, webOS 25, firmware 33.31.75). A check with no measurement says **not measured**. Results are never
 estimated. A regression is recorded as measured, next to the budget it misses.

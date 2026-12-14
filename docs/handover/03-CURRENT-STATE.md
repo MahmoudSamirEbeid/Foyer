@@ -1,5 +1,9 @@
 # 03. Current state (handover snapshot, 14 Dec 2026)
 
+## Final status · 14 Dec 2026
+
+**Development and experiments stopped at the owner's request.** Native and web Foyer were uninstalled. All five prototypes had already been removed. The owner verified LG Home with the remote. The local project and private backups remain intact. See the [final cleanup record](../native/validation.md#final-tv-cleanup). All earlier deployment plans and installed-state descriptions below are historical.
+
 ## Update after handover · 14 Dec 2026
 
 **Recovery preparation.** The owner authorised temporary administrative access investigation and preparation. Live model, firmware and SDK were confirmed. A private native Foyer backup passed a local restoration rehearsal. Independent TV recovery, temporary access and non-developer installation remain unverified. No protected configuration changed. See [recovery readiness](../native/recovery-readiness.md).
