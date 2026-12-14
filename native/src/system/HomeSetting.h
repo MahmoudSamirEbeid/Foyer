@@ -44,6 +44,7 @@ private:
     void readRecord(const Apps &done);
     void writeRecord(const QJsonObject &apps, const std::function<void(bool ok)> &done);
     void restoreAttempt(int attempt, const QString &why);
+    QJsonObject restoreRecord() const;
     void armLease();
     void cancelLease();
     void load();

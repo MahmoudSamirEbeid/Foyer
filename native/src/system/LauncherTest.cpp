@@ -64,10 +64,12 @@ QJsonValue LauncherTest::valueOf(const QString &test, const QJsonObject &reply, 
     return box.value(key);
 }
 
-// The Home record has four ways back, tried in turn: the original record as it was (the settings service replaces a
-// key's whole value), the same with "home": null (Home Chooser: this restores the record), applicationManager/
-// setDefaultApp with LG Home, and the original record with "home" naming LG Home. The last two leave a record that
-// names LG Home, which is what the TV uses when there is none.
+// The Home record has three ways back, tried in turn: the original record with "home": null when it had no "home"
+// (Home Chooser: this restores the record), applicationManager/setDefaultApp with LG Home, and the original record
+// with "home" naming LG Home. The last two leave a record that names LG Home, which is what the TV uses when there is
+// none. The original written as it was, without "home", is not one of them: the settings service then reports the
+// record without "home", but the stored record keeps the old value and it comes back at the next restart (measured
+// 14 Dec 2026, Stage V0).
 LauncherTest::Call LauncherTest::writeCall(int what, int attempt) const
 {
     const QString setSettings = kSettings + QStringLiteral("setSystemSettings");
@@ -80,8 +82,9 @@ LauncherTest::Call LauncherTest::writeCall(int what, int attempt) const
         QJsonObject apps = m_original.toObject();
         // homemissing: an app that is not installed, as after Developer Mode expiry, a removal or a failed update
         if (what == 0) apps.insert(QStringLiteral("home"), m_test == QLatin1String("homemissing") ? m_appId + QStringLiteral(".missing") : m_appId);
-        else if (restoring && attempt % 4 != 0 && !apps.contains(QStringLiteral("home")))
-            apps.insert(QStringLiteral("home"), attempt % 4 == 1 ? QJsonValue(QJsonValue::Null) : QJsonValue(kLgHome));
+        // The no-op (what 1) writes what a restore writes, so it proves the way back that will be used
+        else if (what >= 1 && !apps.contains(QStringLiteral("home")))
+            apps.insert(QStringLiteral("home"), restoring && attempt % 4 == 3 ? QJsonValue(kLgHome) : QJsonValue(QJsonValue::Null));
         return { setSettings, QJsonObject { { "category", "general" }, { "settings", QJsonObject { { "defaultApps", apps } } } } };
     }
     // preload: volatile in the preload manager (Home Chooser: kept in memory only), so a restart restores it anyway
@@ -98,13 +101,15 @@ LauncherTest::Call LauncherTest::writeCall(int what, int attempt) const
 
 bool LauncherTest::restored(const QString &test, const QJsonValue &now, bool nowPresent, QString *how) const
 {
-    if (nowPresent == m_originalPresent && now == m_original) { *how = QStringLiteral("exactly"); return true; }
-    if (isHomeTest(test) && now.isObject()) {
+    // A Home record read back without "home" is not enough when the original had none: see writeCall
+    const bool homeUnset = isHomeTest(test) && !m_original.toObject().contains(QStringLiteral("home"));
+    if (!homeUnset && nowPresent == m_originalPresent && now == m_original) { *how = QStringLiteral("exactly"); return true; }
+    if (homeUnset && now.isObject()) {
         QJsonObject o = now.toObject();
         const QJsonValue home = o.value(QStringLiteral("home"));
-        if (!m_original.toObject().contains(QStringLiteral("home")) && (home.isNull() || home.toString() == kLgHome)) {
+        if (o.contains(QStringLiteral("home")) && (home.isNull() || home.toString() == kLgHome)) {
             o.remove(QStringLiteral("home"));
-            if (QJsonValue(o) == m_original) {
+            if (QJsonValue(o) == QJsonValue(m_original.toObject())) {
                 *how = home.isNull() ? QStringLiteral("in effect: \"home\" is null, which the TV reads as no record")
                                      : QStringLiteral("in effect: the record names LG Home, which the TV uses when there is none");
                 return true;
@@ -249,7 +254,7 @@ void LauncherTest::restoreAttempt(int attempt, const QString &why)
 }
 
 // Without a journal (Foyer's data lost or reinstalled): only the Home record can name Foyer, and the TV's own record
-// never does, so "home" is taken out if it names Foyer. Everything else in the record stays as it is.
+// never does, so "home" is set to null if it names Foyer. Everything else in the record stays as it is.
 void LauncherTest::clearOwnRecord(const QString &why)
 {
     const Call r = readCall(QStringLiteral("home"));
@@ -260,7 +265,7 @@ void LauncherTest::clearOwnRecord(const QString &why)
             say(QStringLiteral("restore (%1): no journal, and the Home record does not name Foyer: nothing to do (%2)").arg(why, compact(p)));
             return;
         }
-        apps.remove(QStringLiteral("home"));
+        apps.insert(QStringLiteral("home"), QJsonValue::Null);   // not removed: see writeCall
         say(QStringLiteral("restore (%1): no journal, but the Home record names Foyer: writing %2").arg(why, compact(apps)));
         LunaBus::instance()->call(kSettings + QStringLiteral("setSystemSettings"),
             QJsonObject { { "category", "general" }, { "settings", QJsonObject { { "defaultApps", apps } } } },

@@ -73,7 +73,7 @@ The other apps that declare the home category are `com.webos.app.seniorhome` (LG
 | Power-on screen | The setting `powerOnScreen`: `todays` or `liveTv` only | No value names an app |
 | Kept alive | configd `com.webos.applicationManager.keepAliveApps` | Only with a non-volatile configuration write, which is on the Never list; volatile writes are lost at the next restart |
 | Memory policy | configd `com.webos.memorymanager.KeepOnLaunchEx` and `HomeGroup` | As above |
-| Preloaded (CRIU image) | The preload policy: system profile `preloadApp`, plus configd `supportAppList` | `setPreloadPolicy` is volatile and has no effect while LG Home is loaded (Stage 6) |
+| Preloaded (CRIU image) | The preload policy: system profile `preloadApp`, plus configd `supportAppList` | `setPreloadPolicy` is volatile and has no effect while LG Home is loaded (Stage 6). With `permanent: true` it is kept across a restart, and LG Home is not started at boot; SAM still launches it as the idle app (Stage V0) |
 | A system app, run as root, outside the jail | The install location: the system image | **No**: the image is read-only and signed |
 
 SAM itself has no method to set the idle app or the boot app. Its methods `blockSystemApp` and `releaseBlockSystemApp` exist; whether Foyer may call them is not known, and they were not called. `changeRunningAppId` exists in the internal group. Using it to give Foyer LG Home's identity would be impersonation, so it is out of scope.
@@ -139,7 +139,7 @@ These use the TV's own launcher mechanisms. LG Home keeps its other roles.
 | W1. Stage 3 relay helper (reads the remote, opens Foyer) | A resident process that intercepts the remote; cancelled |
 | W2. A watcher that opens Foyer when LG Home comes forward | A resident process, or a recurring check |
 | W3. Activity-manager entries (the Stage 6 lease, or a trigger at power-on) | Scheduler-based. The lease was only a recovery net; not activated |
-| W4. Volatile tuning (`setPreloadPolicy`, volatile `setConfigs`) | Lost at every restart; something would have to re-apply it at boot |
+| W4. Volatile tuning (`setPreloadPolicy` without `permanent`, volatile `setConfigs`) | Lost at every restart; something would have to re-apply it at boot |
 | W5. `disableHome` or `lastInputApp` | Removes LG's behaviour instead of replacing it; `lastInputApp` sends exits to HDMI 1 |
 
 ## What genuine replacement would require
@@ -149,7 +149,7 @@ The levels below build on each other. They are not approved; each needs root, wh
 | Level | What changes | Persistent or re-applied | Result | Remaining LG Home |
 |---|---|---|---|---|
 | G1 | A profile override file in `/var/webos-profile/override/` naming Foyer in `defaultApps.categories.home` (the whole `categories` object) and in `idleApp {"support": true, "appId": Foyer}`; then `debug/rescan`; plus the settings record (already possible) | Persistent: a file in a writable area, no firmware change | The compositor treats Foyer as the home app; the Home key opens Foyer everywhere; an app exit returns to Foyer. These are the TV's own mechanisms. | Still started at boot (bootd), preloaded and kept alive: about 28 MB of RAM and 28 MB of swap, about 1.3% of one core (measured) |
-| G2 | G1, plus LG Home's preload off and LG Home removed from the keep-alive and memory lists | Re-applied at every boot: volatile configd and preload writes need root and are lost at restart. A boot-time step runs once per boot and exits; it is not resident, but it is a hook. | LG Home freed after boot, once Foyer is in front | Booted, then released |
+| G2 | G1, plus LG Home's preload off and LG Home removed from the keep-alive and memory lists | Re-applied at every boot: volatile configd writes need root and are lost at restart. The preload part can be permanent without root (Stage V0). A boot-time step runs once per boot and exits; it is not resident, but it is a hook. | LG Home freed after boot, once Foyer is in front | Booted, then released |
 | G3 | G2, plus bootd's first app = Foyer | A file mounted over the read-only `/etc/palm/bootd.json` at every boot: overlaying a protected system file | LG Home never started | None in memory; it stays on the read-only image |
 | — | LG Home deleted, or Foyer installed as a system app | Firmware modification | — | Never list |
 
@@ -189,7 +189,7 @@ The best state reachable without root has five parts:
 1. Foyer is the app the Home key opens (the settings record, the TV's own mechanism).
 2. Foyer starts on demand and runs no process of its own between uses.
 3. Foyer keeps the Home and Back keys only while it is in front.
-4. LG Home stays as the boot app, the idle app and the compositor's home, preloaded in the background.
+4. LG Home stays as the boot app, the idle app and the compositor's home. Its preload can be switched off permanently (Stage V0); SAM still starts it at the first app exit, and it then stays resident until a restart.
 5. Its promotions and nudges can be switched off in LG's own Home settings (`homePromotion`, `aiNudge`, `screenSaverAd`). The effect is not measured.
 
 Stage 6's lease is a scheduler entry. It is classed as an external workaround and is not part of the permanent architecture. It was never stored on the TV; its code remains in the development tree, unused.

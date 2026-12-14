@@ -10,7 +10,7 @@ The owner's request (14 Dec 2026) was a full feasibility study, including root, 
 
 Everything else stays as it is: PS5, Game Mode, HDR, HDMI, LingoPlay, Nova TV and the TV's essential services.
 
-**Nothing was changed on the TV for this study.** The readings were read-only:
+**Nothing was changed on the TV for the study itself.** Stage V0, approved afterwards, made reversible changes and restored them; its results are in "Stage V0: measured results". The study's own readings were read-only:
 
 - the mount table, process list, firmware binaries and the files Developer Mode may see;
 - Luna reads.
@@ -50,6 +50,13 @@ Labels used throughout:
 6. **Developer Mode independence is not reachable without root.**
    - The LG Content Store accepts web apps only (LG).
    - With root there are three candidates, all untested: a store-location install, a system-location install (needs an LG-reserved ID prefix), or keeping the Developer Mode flag after removing the Developer Mode app.
+
+**Stage V0 (measured on this TV, 14 Dec 2026, all restored)** settled four of the open questions:
+
+- **Without root, LG Home's preload can be switched off permanently.** The setting survived a restart. LG Home then did not start at boot, or for the next 11 minutes, until an app closed with nothing above it.
+- **LG Home is not in the boot snapshot.** After a software restart bootd opened no app; the preload manager started LG Home at 80–82 s.
+- **Two launch paths remain:** SAM's idle app at an app exit (measured), and bootd at a power-on by the remote (not testable remotely). Both need root to change.
+- **The Content Store opened with LG Home absent**, at process level. Its functions need checking at the TV.
 
 **Recommended:** the "root once, configure once" architecture (A1 below). The owner approves it stage by stage, and each stage must prove its own recovery on this TV before the next. If a stage fails its proof, stop there and keep the current no-root set-up (A0).
 
@@ -103,12 +110,12 @@ How much LG Home occupies inside the image could not be read: the Developer Mode
 Two consequences:
 
 - A permanent preload change may be possible **without root**. Foyer's earlier call to `setPreloadPolicy` was accepted (Stage 6), though only volatile and without effect while LG Home was loaded.
-- Whether `permanent: true` is accepted from Foyer, persists across a restart, and stops LG Home's preload at boot are **all untested**.
+- Stage V0 measured all three: `permanent: true` is accepted from Foyer, persists across a restart, and stops LG Home's preload at boot (Verified).
 
 ### Boot and last-app records
 
 - The CRIU service (`/usr/sbin/criu service`) is started at boot by a system script, and the kernel command line enables CRIU. LG Home is restored from a CRIU image (`reason: "preload"`).
-- `bootd` reports `firstAppId: "com.webos.app.home"`.
+- `bootd` reports `firstAppId: "com.webos.app.home"` after a power-on by the remote, and `""` after a software restart (Stage V0).
 - `/var/luna/preferences` holds two records:
   - `last_foreground_app_id.json` (currently Foyer, because the reading launched it);
   - `bootd_last_foreground_app_id.json` (readable by root only).
@@ -129,22 +136,137 @@ Two consequences:
 | appInstallService | `install`, `installLocal`, `system/installLocal`, `remove`, `dev/install` (CLI group) and others |
 | update | 45 methods, among them `getNSUMode`, `setNSUMode`, `revertSWImage` and `getUpdateHistory` |
 
+## Stage V0: measured results (14 Dec 2026, run remotely)
+
+The owner approved Stage V0 and, the same day, every V0 test that can be run safely without being at the TV. The tests ran from 16:09 to 17:06 (TV time) on the reference TV, firmware 33.31.75, with native Foyer 0.5.1. No root, no exploit, no file written outside the services' own methods. Restarts started only once a remote way back was proven.
+
+What was changed, in order, and how it was undone:
+
+1. LG Home's preload set off with `setPreloadPolicy {"application":{"id":"com.webos.app.home","isEnabled":false},"permanent":true}`. LG Home kept running; set back on (`isEnabled: true`, `permanent: true`) about nine minutes later.
+2. Live TV opened, so that the last input became Live TV instead of HDMI 1 (the PS5): a software restart opens the last input. **It stays Live TV**; HDMI 1 is never switched to remotely.
+3. Restart 1 with the TV's own settings.
+4. Preload off again (`permanent: true`), restart 2, readings and tests with LG Home absent.
+5. Preload back on (`permanent: true`) and the Home record written with `"home": null`; restart 3, readings, a Home press.
+
+Each restart was `tvpower/power/reboot {"reason":"remoteKey"}`. The TV then reports the power-on reason `micomPower`.
+
+### Results
+
+| Question | Result | Evidence |
+|---|---|---|
+| Remote way back | **Verified, 3 of 3.** The TV answered the developer tools again 54–60 s after each restart, and Foyer could be opened. | Uptime at first answer: 59.6 s, 54.0 s, 54.4 s |
+| Who starts LG Home after a restart | **The preload manager, not bootd.** It started at 67–69 s, and LG Home at 80–82 s (`reason: "preload"`, parent SAM). bootd reported `firstAppId: ""` after all three restarts. Before the tests (the TV last powered on by the remote) it reported `"com.webos.app.home"`. | Process reads every 6 s, `getBootStatus` |
+| Is LG Home in the boot snapshot | **No.** Every restart reported `snapshot-resume-done: true`, and with preload off LG Home was absent afterwards. | Restart 2 |
+| Is the permanent preload policy accepted without root | **Yes.** Accepted from Foyer, a Developer Mode app, and read back `isEnabled: false`. | `getPreloadPolicy` |
+| Does it survive a restart | **Yes**, both ways: off survived restart 2 and on survived restart 3. | `getPreloadPolicy` after each restart |
+| With preload off, is LG Home started | **Not at boot, and not for the next 11 minutes.** It was absent at 78, 128, 141, 456, 673 and 697 s of uptime, through a Home press, opening the Store and a Back press in the Store. | Process reads |
+| What started it then | **SAM's idle app.** Foyer was in front and was closed with nothing above it; SAM launched LG Home by ID at 727 s (no launch reason, `keepAlive: true`, 55 MB resident). It did so although the preload was off and the Home record named Foyer. | Process read of LG Home's launch parameters |
+| Home key with the record on Foyer and LG Home absent | **Foyer opened** (`launchType: "homeKey"`) from Live TV, and LG Home stayed absent. | Foyer's log; process read 22 s later |
+| Does the Home record survive a restart | **Yes.** Foyer's value survived restarts 1 and 2; `"home": null` survived restart 3. | `getSystemSettings` after each restart |
+| Restore | **Verified after restart 3.** Preload on, LG Home preloaded at 80 s, the record reads `"home": null`, and Home pressed over Live TV brought LG Home forward. Its resident memory rose from 14.6 to 43.9 MB. | Readings at 118 s; Foyer's log |
+| Foyer's scheduled entries | **None on the TV.** The activity manager answers "Activity name/creator pair not found" for Foyer's lease names. | `activitymanager/getDetails` |
+
+### A restore defect, found and fixed
+
+Before the tests, the Home record read without `"home"`, the TV's own value. After restart 1 it read `"home": <Foyer>`.
+
+- The value was left from the Stage 5 and 6 tests. Their restores wrote the original record back, without `"home"`. The settings service then reported the original, and the restores counted as verified.
+- The stored record kept `"home"` as it was. A restart brought it back.
+- So from restart 1 (16:36) until the restore (16:54), the Home key would have opened Foyer. Only the tests pressed it.
+- Writing `"home": null` removes it for good: verified across restart 3. Home Chooser restores the same way (Source).
+- Foyer's code now restores with `"home": null` in both places: trial mode (`HomeSetting.cpp`, including its lease) and the Stage 5 tests (`LauncherTest.cpp`). A record read back without `"home"` no longer counts as restored. Built and linted; not yet run on the TV.
+
+### Resources
+
+LG Home's own cost after a restart, in the background (Verified):
+
+- RAM: 14.6–18.8 MB resident;
+- swap: 21.4–24.1 MB;
+- CPU: 19–20 clock ticks in 20 s, about 1% of one core;
+- in front: 44–55 MB resident.
+
+After hours of running (the earlier reading) it was 28 MB resident, 28 MB swap and 1.3% of a core.
+
+Whole-TV readings, one per restart, taken 2 to 2.5 minutes after boot:
+
+| | LG Home | Memory available | Swap free | CPU busy, all cores (20 s) |
+|---|---|---|---|---|
+| Restart 1, preload on (149 s) | Preloaded | 220 MB | 592 MB | 20.8% |
+| Restart 2, preload off (141 s) | Absent | 227 MB | 639 MB | 13.5% |
+| Restart 3, restored (118 s) | Preloaded | 198 MB | 576 MB | 14.2% |
+
+These are single readings, not a controlled comparison. The other preloaded apps (YouTube, Netflix, the browser, voice, AirPlay) and the moment of reading differ between restarts. The figures agree with LG Home's own 37–41 MB of resident memory and swap, but the difference between rows is not a measurement of it.
+
+Storage: unchanged. LG Home is on the read-only system image, so nothing is reclaimable without a firmware modification. Its preload image lives in RAM (`/tmp/checkpoint`).
+
+### LG Content Store
+
+The Store is `com.webos.app.discovery`, a system web app. The remote's Apps key opens it directly through the compositor's key filter, not through LG Home (Verified, read-only).
+
+With LG Home absent (restart 2), the Store was opened from Foyer:
+
+- A new web-app process started that second and was still running 86 s later.
+- The same check with LG Home present gave the same result: a new web-app process of about 50 MB.
+- LG Home was not started by opening the Store or by a Back press in it. Whether Back closed the Store was not seen.
+- Earlier in the same run, the Store was gone from SAM's list of running apps a minute after launch. Foyer had been brought forward in the meantime to take a reading. Why the Store closed was not determined.
+
+**Not verified remotely:** what the Store showed, browsing, sign-in, installing, updating and removing an app, licences and DRM, notifications, and the regional catalogue.
+
+A remote screen capture works only while Foyer is in front: the capture call must come from Foyer. Opening the Store closes Foyer within a second (`memoryReclaim`). These checks therefore need the owner at the TV.
+
+The Store is a mandatory criterion: no stage may go further until they pass with LG Home absent.
+
+### Recovery, as measured so far
+
+| Failure | What happens | Way back | Status |
+|---|---|---|---|
+| The TV stops answering during remote work | — | A restart from Foyer (`tvpower/power/reboot`) | Verified 3 of 3; a TV that does not come back needs someone at the TV |
+| Foyer does not start | The Home key opens nothing while the record names Foyer | Reinstall Foyer from the computer, then restore from Foyer; with no journal, `restore5` writes `"home": null` | Reinstall verified many times; the new `restore5` write not yet run |
+| Foyer missing: interrupted install, failed update, missing files, Developer Mode expiry | Home does nothing (Stage 6, measured) | As above, once Developer Mode is active | Expiry itself untested |
+| Corrupted Foyer data | LG's services hold the record and the policy, not Foyer's files | `restore5` | Measured in Stage 5 |
+| Black screen after an app exit | Not with this configuration: SAM still opens LG Home (measured) | — | Verified once |
+| Home key fails | Settings, Input and Apps keys do not depend on the record (key filter) | Those keys | Read-only; not pressed |
+| Power cut | — | — | **Deferred:** needs someone at the TV |
+| Firmware update | Unknown whether the policy and the record are kept | — | Untested |
+| Loss of root | Not applicable: no root | — | — |
+
+### Firmware compatibility (33.31.75, webOS 10.3.2)
+
+- `setPreloadPolicy` with `permanent: true` works for an unprivileged Developer Mode app. The policy is kept by the preload manager across restarts.
+- The Home record is kept by the settings service across restarts. Removing `"home"` takes `"home": null`.
+- A remote restart is possible from Foyer. `tvpower/power/reboot` refuses a call with no `reason`.
+- The update service was idle with no image waiting. Its history shows automatic network updates (most recently on 10 Oct 2026). The next firmware, 33.31.90, is reported to close the only known root method (Community). V0 did not change update settings: that is the owner's decision.
+
+### Deferred: needs the owner at the TV
+
+- Power-plug loss.
+- Standby and wake with Quick Start+. Nothing could wake the TV remotely, so standby was not entered.
+- Power-on with the remote's power key. Before V0 that path opened bootd's first app, LG Home.
+- The Store checks listed above.
+- PS5, HDMI, CEC, Game Mode and HDR, LingoPlay and Nova TV with LG Home absent. HDMI 1 is off limits remotely, and the owner's apps were not touched.
+
+### What V0 means for the architecture
+
+- **Without root**, two of LG Home's roles can be removed for good: the preload, and the Home key. Both are stored by LG's own services and survive restarts. LG Home then does not run after a software restart.
+- **It still starts** the first time an app exits with nothing above it: SAM's idle app is LG Home. It then stays resident (keep-alive) until the next restart. Foyer is closed whenever another app opens, so in daily use that is the first app exit. The same may happen at a power-on by the remote (untested).
+- **The remaining two** need the profile's `idleApp` and bootd's first app, which need root (A1, from V2 on). Alternatively, `lastAppHandlerPolicy: "lastInputApp"` sends app exits to the last input. It was accepted in Stage 5, but its behaviour is untested here, and on this TV the last input is normally the PS5.
+
 ## What genuine replacement needs, part by part
 
 | Requirement | Lever | Root? | One-time or per boot | Evidence |
 |---|---|---|---|---|
-| Home key opens Foyer | Settings record `general.defaultApps.home` | No | One-time | **Verified** that it works (Stage 5). Persistence across a restart is untested. LG's account manager can wipe it at boot (Source); then SAM falls back to the profile, which the next row covers. |
+| Home key opens Foyer | Settings record `general.defaultApps.home` | No | One-time | **Verified** that it works (Stage 5) and that it survives a restart (Stage V0). Removing it takes `"home": null`. LG's account manager can wipe it at boot (Source; not seen in three restarts); then SAM falls back to the profile, which the next row covers. |
 | Compositor treats Foyer as home (Home key inside apps, recents, splash, voice/nudge checks) | Profile override file in `/var/webos-profile/override/`: the whole `defaultApps.categories` with `home` = Foyer | Yes | One-time file, read at each profile build (Source) | Source (Home Chooser, 10.3.1 VMs); untested here |
 | App exits return to Foyer | Same override: `idleApp {"support": true, "appId": Foyer}`. SAM's last-input handler launches the profile's idle app (Source). | Yes | One-time | Source; untested here |
-| LG Home not preloaded | One of three: `setPreloadPolicy` with `permanent: true`; `/var/preferences/webos-preload-manager-conf.json` (with an `allowedApps` gate); or a `preloadApp` profile override | Maybe not for the first; yes for the others | One-time | **Verified** that the binary reads that `/var` path and that the method has a `permanent` parameter. Effects untested. A profile change is ignored until the preload manager restarts (Source). |
+| LG Home not preloaded | One of three: `setPreloadPolicy` with `permanent: true`; `/var/preferences/webos-preload-manager-conf.json` (with an `allowedApps` gate); or a `preloadApp` profile override | **No** for the first; yes for the others | One-time | **Verified** for the first (Stage V0): accepted without root, kept across a restart, LG Home not started at boot. The binary also reads that `/var` path. A profile change is ignored until the preload manager restarts (Source). |
 | LG Home not kept resident | Nothing to change, if it is never started: keep-alive only turns a close into a pause, and never relaunches (Source) | — | — | Source |
-| LG Home not started at boot | bootd's first app. OSE bootd replaces `/etc/palm/bootd.json` with `/var/luna/preferences/bootd.json` if that exists (Source). | Yes | One-time file **if** LG's 10.x bootd honours it | Community: worked on webOS 4.10. Untested on 10.x. |
+| LG Home not started at boot | bootd's first app. OSE bootd replaces `/etc/palm/bootd.json` with `/var/luna/preferences/bootd.json` if that exists (Source). | Yes | One-time file **if** LG's 10.x bootd honours it | Community: worked on webOS 4.10. Untested on 10.x. After a software restart bootd opens no app (Verified, V0); after a power-on by the remote it opened LG Home. |
 | Not started after Quick Start+ wake, first-use setup or the on-timer | bootManager and Settings launch LG Home by ID in these paths (Community) | Yes | Unknown | Unknown on 10.x. First-use runs only after a reset; the on-timer is a user setting. |
 | Foyer independent of Developer Mode | Store-location install, system-location install, or a root-kept Developer Mode flag | Yes | One-time | All untested; see "Installing Foyer outside Developer Mode" |
 
 Two more facts about boot:
 
-- The TV reports `snapshot-resume-done: true` (Verified): part of its state is restored from a snapshot at boot. Whether LG Home's process is part of that restored state is **unknown**. If it is, no configuration change could stop it starting at cold boot until the snapshot is rebuilt.
+- The TV reports `snapshot-resume-done: true` (Verified): part of its state is restored from a snapshot at boot. **LG Home's process is not part of it** (Verified, V0): with the preload off, it was absent after a snapshot resume.
 - bootd also keeps a root-only `bootd_last_foreground_app_id.json` (Verified). Its use on 10.x is unknown.
 
 ## Root on this exact TV (research only; nothing downloaded or run)
@@ -200,13 +322,13 @@ What can start LG Home, and what would stop each:
 
 | Starts LG Home | Stopped by |
 |---|---|
-| bootd at a cold boot (`boot: true`, when `homeAutoLaunch` is on) | bootd override file (untested on 10.x) |
-| bootManager on a Quick Start+ wake | Unknown |
-| Preload manager: at boot, after a close, and periodically | Preload policy (one-time candidates above) |
-| SAM's idle-app handler | Profile override |
-| The Home key | Record and profile |
+| bootd at a cold boot (`boot: true`, when `homeAutoLaunch` is on) | bootd override file (untested on 10.x). Not at a software restart (V0). |
+| bootManager on a Quick Start+ wake | Unknown; deferred (V0 could not wake the TV remotely) |
+| Preload manager: at boot, after a close, and periodically | **The permanent preload policy, without root** (Verified, V0) |
+| SAM's idle-app handler | Profile override (root). V0 measured it launching LG Home by ID when the app in front closed, whatever the record and the preload policy said. |
+| The Home key | The record (Verified, V0: Foyer opened with LG Home absent) and the profile |
 | First-use setup, the Settings on-timer | Rare; launches by ID |
-| A boot snapshot, if LG Home is inside it | Unknown |
+| A boot snapshot | Not a path: LG Home is not inside it (Verified, V0) |
 
 Not workable:
 
@@ -240,6 +362,8 @@ What still works in that state (Inferred from where each function lives; unteste
 | Foyer removed, or Developer Mode expired | Reinstall Foyer from the computer with the developer tools: the override then works again | Developer Mode active, or the root-kept flag | Install path verified many times; expiry case untested |
 | Configuration has to be undone | Delete the override (and the bootd file), rescan the profile, write `home: null`, re-enable preload | Root | Source: Home Chooser's restore, tested on VMs only |
 | Firmware update removed root, and the configuration misbehaves | Re-root (only while the new firmware is vulnerable) or factory reset | — | Factory reset's effect on `/var/webos-profile` is undocumented: **not reliable** |
+
+Stage V0's recovery measurements, including the remote restart, are in "Recovery, as measured so far".
 
 Therefore, before any permanent use, the recovery for each stage must be demonstrated on this TV, and two conditions must hold:
 
@@ -295,6 +419,8 @@ Resource figures are measured on this TV:
 | Evidence | Verified | Source + Community; untested here | Source (VMs) | Community | Out of scope |
 | Owner's constraints met | No (partial integration) | **Yes, if proven** | No (boot hook) | No (boot hook) | No (firmware modification) |
 
+**A0 with the permanent preload off** (measured in V0, not kept): LG Home does not run after a restart until the first app exit, about 37–41 MB of memory and swap and about 1% of a core saved until then. After that it stays resident until the next restart.
+
 **Cost common to A1–A4.** Foyer is not preloaded (the preload manager cannot add third-party apps; Source), so each app exit cold-starts it: 1.8–2.7 s measured, versus about 0.3–0.4 s for LG Home's preloaded resume.
 
 - Adding Foyer to the keep-alive list would keep it paused instead. That trades back about 40 MB of resident memory for speed; it is the owner's choice.
@@ -313,7 +439,7 @@ Every stage below is attended, reversible, and needs its own approval. Each stag
 
 | Stage | Root? | What it does | Proof required before moving on |
 |---|---|---|---|
-| V0. Boot facts without root | No | Attended restarts to learn LG Home's launch path at cold boot and at Quick Start+ wake (read-only process reads afterwards). Then one test of `setPreloadPolicy` `permanent: true` on LG Home, restored afterwards. | Which service starts LG Home (bootd, preload or snapshot); whether the permanent policy survives a restart. Restore verified. |
+| V0. Boot facts without root (**done remotely, 14 Dec 2026**; wake, power-on and the Store's functions deferred) | No | Attended restarts to learn LG Home's launch path at cold boot and at Quick Start+ wake (read-only process reads afterwards). Then one test of `setPreloadPolicy` `permanent: true` on LG Home, restored afterwards. | Which service starts LG Home (bootd, preload or snapshot); whether the permanent policy survives a restart. Restore verified. |
 | V1. Root once, read-only | Yes (ManifestBro, community-reported for 33.31.75) | Gain root once; **read only**: `bootd.json`, bootd's override path, the profile files, LG Home's size, the preload configuration. Whether the method installs a persistent hook must be checked; if it does, that hook is removed afterwards. | Facts replace the Source/Community entries above. No configuration change. |
 | V2. Profile override trial | Yes | Write the override (home and idle app = Foyer), rescan; test the Home key, app exits, recents, Game Mode, HDR, HDMI, the PS5 input (without switching to it), LingoPlay and Nova TV; restart and test again. Drill: remove Foyer and reinstall it. Then remove the override. | Everything works; the drill recovers; removal restores LG Home exactly. |
 | V3. Boot and preload trial | Yes | Add the bootd override and the preload policy; three cold boots and three Quick Start+ wakes, with process reads. | LG Home's process never appears; RAM, swap and CPU measured; removal restores the original boot. |
@@ -333,8 +459,7 @@ All of these stay forbidden:
 - rooting;
 - running or downloading any exploit;
 - writing to `/var/webos-profile`, `/var/luna/preferences` or `/var/preferences`;
-- `setPreloadPolicy` with `permanent`;
-- any restart test;
+- `setPreloadPolicy` with `permanent`, and restart tests, beyond what Stage V0 ran and restored;
 - removing the Developer Mode app;
 - any change to update settings;
 - deleting LG Home or anything on the system image;

@@ -156,12 +156,19 @@ void HomeSetting::turnOff(const QString &why)
     });
 }
 
+// The record to write back. When the original has no "home", it gets "home": null. Writing the record without the key
+// changes only the value the TV reports: the stored record keeps "home" and it comes back at the next restart
+// (measured 14 Dec 2026, Stage V0).
+QJsonObject HomeSetting::restoreRecord() const
+{
+    QJsonObject apps = m_original;
+    if (!apps.contains(QStringLiteral("home"))) apps.insert(QStringLiteral("home"), QJsonValue::Null);
+    return apps;
+}
+
 void HomeSetting::restoreAttempt(int attempt, const QString &why)
 {
-    // Odd attempts write the original exactly; even ones add "home": null, which the TV treats as unset
-    QJsonObject apps = m_original;
-    if (attempt % 2 == 0) apps.insert(QStringLiteral("home"), QJsonValue::Null);
-    writeRecord(apps, [this, attempt, why](bool) {
+    writeRecord(restoreRecord(), [this, attempt, why](bool) {
         readRecord([this, attempt, why](bool ok, const QJsonObject &now) {
             const bool back = ok && now.value(QStringLiteral("home")).toString() != m_appId;
             if (back || attempt >= 6) {
@@ -187,7 +194,7 @@ void HomeSetting::armLease()
         { "type", QJsonObject { { "foreground", true }, { "persist", m_persist } } },
         { "schedule", QJsonObject { { "start", start }, { "local", true } } },
         { "callback", QJsonObject { { "method", QString(kSettings + QStringLiteral("setSystemSettings")) },
-                                    { "params", QJsonObject { { "category", "general" }, { "settings", QJsonObject { { "defaultApps", m_original } } } } } } },
+                                    { "params", QJsonObject { { "category", "general" }, { "settings", QJsonObject { { "defaultApps", restoreRecord() } } } } } } },
     };
     LunaBus::instance()->call(kActivity + QStringLiteral("create"), QJsonObject { { "activity", activity }, { "start", true }, { "replace", true } },
                               [this, start](bool ok, const QJsonObject &r) {

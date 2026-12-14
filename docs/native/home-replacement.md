@@ -21,12 +21,15 @@ Status, 14 Dec 2026:
   - Stage 6 is **not activated**. The owner's target (14 Dec 2026) is genuine replacement without any helper, watcher or scheduler workaround, so the lease counts as an external workaround, not as permanent architecture.
 - **Architecture study** (14 Dec 2026, read-only): `launcher-architecture.md`. It answers whether Foyer can take LG Home's role itself, rather than run beside it:
   - Without root, only the Home key's app can be Foyer.
-  - The compositor's home app, the idle app, the boot app, keep-alive and preload all need root.
+  - The compositor's home app, the idle app, the boot app and keep-alive need root. The preload does not (Stage V0).
   - A system app identity, or LG Home's own ID, is out of reach even with root, short of firmware changes.
 - **Feasibility study of genuine replacement** (14 Dec 2026, research only): `system-replacement-feasibility.md`.
   - Root is reported possible on 33.31.75 by one public method, untested here.
   - A "root once, configure once" design with no boot hook is plausible but unproven on webOS 10.3.2.
   - It is proposed in staged, separately approved steps.
+- **Stage V0** (14 Dec 2026, run remotely, all restored): `system-replacement-feasibility.md`, "Stage V0: measured results".
+  - LG Home's preload can be switched off permanently without root. After a restart LG Home then did not run until an app closed with nothing above it; SAM then launched it as the idle app.
+  - It found a restore defect: a Home record written back without `"home"` reads as restored, but the stored value comes back at the next restart. The record had kept Foyer since the Stage 5 and 6 tests. It now reads `"home": null` (verified across a restart), and the code restores that way.
 
 Each stage that changes TV state runs only after its own safety review and the owner's separate approval. That
 includes stages that are easy to undo.
@@ -310,7 +313,7 @@ The code is `native/src/system/LauncherTest.cpp` (dev steps `s5read`, `s5begin`,
 
 - **Original first.** The original value is read and written to a journal (`stage5.json` in Foyer's data folder)
   before anything is written.
-- **The way back is proven before the change.** The original value is written back unchanged (a no-op) and read
+- **The way back is proven before the change.** The original value is written back unchanged (a no-op; for the Home record, with `"home": null`) and read
   back. The test value is written only if that no-op is accepted and reads back as the original.
 - **Three restore paths:**
   - a time limit (at most 300 s) while Foyer runs;
@@ -318,7 +321,7 @@ The code is `native/src/system/LauncherTest.cpp` (dev steps `s5read`, `s5begin`,
   - a launch with `{"restore5": true}`, which also works with no journal. With no journal, it clears a Home record
     that names Foyer and leaves the rest of the record as it is.
 
-  Each restore reads the value back and tries again (8 attempts, 4 different routes for the Home record) until it
+  Each restore reads the value back and tries again (8 attempts, 3 different routes for the Home record) until it
   matches.
 - **Checked on the TV before any test value was written:**
   - a journal, then Foyer closed and opened: restored from the journal at start;
@@ -337,7 +340,7 @@ The code is `native/src/system/LauncherTest.cpp` (dev steps `s5read`, `s5begin`,
 | Test | Call | TV's answer | Time changed | Behaviour |
 |---|---|---|---|---|
 | 1a | `applicationManager/setDefaultApp {"category":"home","appId":<Foyer>}` | **Refused**: `errorCode -1`, `Denied method call "setDefaultApp" for category "/"`. Nothing changed. | 0 | n/a |
-| 1b | `settingsservice/setSystemSettings {"category":"general","settings":{"defaultApps":{...,"home":<Foyer>}}}`: the same record, written the way Home Chooser does on webOS 10 | **Accepted**, read back. The original record written back restores it exactly (the service replaces the key's whole value). | 5.7 s, 62 s, 150 s, 139 s, 12 s, 9 s (six runs) | Without `appCategory: ["home"]` in Foyer's app info: **Home did nothing at all** (13:11:49). With it: **Home opened Foyer** (below) |
+| 1b | `settingsservice/setSystemSettings {"category":"general","settings":{"defaultApps":{...,"home":<Foyer>}}}`: the same record, written the way Home Chooser does on webOS 10 | **Accepted**, read back. The original record written back reads as restored, but **is not**: the stored record keeps `"home"`, and it came back at the next restart (corrected 14 Dec 2026, Stage V0). The restore now writes `"home": null`. | 5.7 s, 62 s, 150 s, 139 s, 12 s, 9 s (six runs) | Without `appCategory: ["home"]` in Foyer's app info: **Home did nothing at all** (13:11:49). With it: **Home opened Foyer** (below) |
 | 2 | `setSystemSettings {"category":"general","settings":{"lastAppHandlerPolicy":"lastInputApp"}}` | **Accepted**, read back, restored exactly | 3.8 s | Not tested. This TV's last input is HDMI 1 (the PS5), so an app exit would have switched to it |
 | 3 | `config/setConfigs {"configs":{"com.webos.surfacemanager.disableHome":true},"volatile":true}` | **Accepted**, read back, restored exactly | 4.7 s, then 43.7 s | Home over another app did nothing for 15 s. The observer still saw the press |
 
@@ -425,7 +428,8 @@ The owner approved, on 14 Dec 2026, an attended trial of Foyer as the Home key's
 asked whether the remaining goals can be reached by system configuration alone: no relay, no new helper or watcher,
 no root. Everything below was measured on the reference TV with native 0.5.1 on 14 Dec 2026. Every setting a test
 changed was restored and read back. At the end, the Home record, `lastAppHandlerPolicy`, `disableHome` and LG
-Home's preload setting all read as the TV's own values.
+Home's preload setting all read as the TV's own values. Correction (Stage V0): the Home record only read that way; its
+stored value still named Foyer and came back at the first restart. It was put right with `"home": null`.
 
 #### What the TV's configuration allows
 
@@ -434,7 +438,7 @@ Home's preload setting all read as the TV's own values.
 | Return to Foyer after an app exits | **Not by configuration.** `lastAppHandlerPolicy` offers only `idleApp` and `lastInputApp`, and neither reads the Home record. The idle app comes from the system profile (`idleApp.json`: LG Home). The profile service has no method to change it: `setProfile`, `setProfiles` and `overrideProfile` all answer "Unknown method". | Measured (`getSystemSettingDesc`, `getProfiles`, empty-payload calls) |
 | Home while LG Home is in front | **Not by configuration.** The compositor's key filter starts the Home key's app only when the app in front is not a "home app". When LG Home is in front, the key goes to LG Home. | Measured; read-only reading of the TV's key-filter script, which is not copied here |
 | A Home record that names a missing app | **Home does nothing.** The TV does not fall back to LG Home. This is what Developer Mode expiry or a removal would leave. | Measured: record pointed at an app ID that does not exist, Home pressed over the web app, restored after 120 s |
-| Stop LG Home preloading | **Accepted, volatile, no effect while LG Home is loaded.** `preloadmanager/setPreloadPolicy {"application":{"id":"com.webos.app.home","isEnabled":false}}` read back `false`; restored to `true`. | Measured; volatility from Home Chooser's notes (Source) |
+| Stop LG Home preloading | **Accepted, volatile, no effect while LG Home is loaded.** `preloadmanager/setPreloadPolicy {"application":{"id":"com.webos.app.home","isEnabled":false}}` read back `false`; restored to `true`. With `"permanent": true` (Stage V0) it is kept across a restart, and LG Home is then not started at boot. | Measured; volatility from Home Chooser's notes (Source); permanence measured in V0 |
 | Unload LG Home | **No.** `closeByAppId` for LG Home answered `returnValue: true`, but the same process (started 3.4 h earlier) kept running with the same memory. LG Home is on SAM's `keepAliveApps` and the memory manager's `KeepOnLaunchEx` and `HomeGroup` lists. Changing those lists needs a non-volatile configuration write (see Never) or root. | Measured |
 | Foyer at power-on | **Not by configuration.** `powerOnScreen` offers only `todays` and `liveTv`. The boot app is set in a system file. | Measured (`getSystemSettingDesc`) |
 | Give the Home key back to LG Home while Foyer is not running | **Yes.** The TV's activity manager accepts a one-shot scheduled entry from Foyer. At its time, the entry makes one Luna call with Foyer's permissions. | Measured, see below |
@@ -483,7 +487,7 @@ Not activated. The owner ruled out scheduler-based mechanisms for the permanent 
 - **At each start while on:** if the record no longer names Foyer, Foyer writes it again. Two cases cause this: the lease fired, or the TV dropped the record at boot, which Home Chooser reports for some firmware.
 - **Crash guard:** three starts in a row without a first frame turn the setting off before QML loads.
 - **Off** (`{"foyerHome":"off"}`, `home off`, or `{"restore5":true}`):
-  1. Foyer writes the original back, retrying up to six times. Odd attempts write the original; even attempts add `"home": null`, which the TV treats as unset.
+  1. Foyer writes the original back with `"home": null` when the original had no `"home"`, retrying up to six times. The original written without `"home"` only reads as restored: the stored value comes back at the next restart (Stage V0).
   2. It reads the record back and cancels the lease.
   3. If it cannot verify the record, the setting stays on and the lease stays armed.
 - **`tv.mjs remove`** gives the Home key back first, checks that it is verified, and only then removes the app.
@@ -495,6 +499,8 @@ Measured (14:41–14:45):
 3. At the next start, Foyer found the original record and put itself back (`on, but the record is …; setting it again`).
 4. Off, verified at the first attempt; lease cancelled.
 5. `tv.mjs home off` from the laptop: verified.
+
+Those "verified" restores read the record back without `"home"`; the stored value still named Foyer (found in Stage V0).
 
 The crash guard has not yet been triggered on the TV.
 
