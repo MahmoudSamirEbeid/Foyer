@@ -47,13 +47,20 @@ Item {
     property BackdropLayer front: a
     readonly property BackdropLayer back: front === a ? b : a
 
-    onPictureChanged: swap.restart()
+    // Until the app list arrives, the first focused row can still be provisional. Keep the normal delay
+    // as a fallback. A picture selected by the populated Home needs only one event turn to settle.
+    property bool firstRequest: true
+    onPictureChanged: {
+        swap.interval = firstRequest && foyer.apps.state === "ready" ? 0 : 450;
+        swap.restart();
+    }
     // Moving quickly along a row must not decode a picture for every item passed: wait until focus settles.
-    Timer { id: swap; interval: 450; onTriggered: root.show() }   // measured on the TV: 260 ms decoded on every press at 350 ms per press
+    Timer { id: swap; onTriggered: root.show() }
     Timer { id: release; interval: root.fadeMs + 50; onTriggered: if (root.back.opacity === 0) { root.back.source = ""; root.back.want = "" } }
 
     function show() {
         if (picture === "") { front.opacity = 0; release.restart(); return; }
+        firstRequest = false;
         if (front.want === picture) { front.opacity = 1; return; }
         if (back.want === picture && back.status === Image.Ready) { promote(back); return; }
         back.want = picture;

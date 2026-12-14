@@ -12,6 +12,18 @@ other.
 
 **Verified** one same-version native 0.5.1 reinstall retained the inactive trial file byte for byte. This does not establish retention across removal, version changes or Developer Mode expiry. See [T1](system-replacement-feasibility.md#t1-follow-up-14-dec-2026).
 
+## Initial backdrop experiment · 14 Dec 2026
+
+**Verified** on native 0.5.1 development builds, private v2 pack, same saved view. Three CLI process launches per variant after an initial launch, closing Foyer between runs. The baseline preceded the T2 restart. Both variants followed it with preload restored. Timing uses the first-frame mark and the log timestamps of that mark and the last backdrop promotion. Promotion starts the fade. It does not measure final pixels on screen.
+
+| Variant | First frame ms | First frame to last promotion ms | Decodes per launch |
+|---|---|---|---|
+| Existing 450 ms debounce | 1124.8, 1077.5, 943.7 | 878, 890, 935 | 1, 1, 1 |
+| Immediate first request, rejected | 1277.5, 967.7, 1076.4 | 933, 893, 854 | 2, 2, 2 |
+| Skip first delay when apps are ready | 993, 1001.7, 1003 | 448, 470, 421 | 1, 1, 1 |
+
+Median delay fell from 890 to 448 ms. Median process start to promotion was 1441 ms in the retained build. This still exceeds 1300 ms before fade completion. No five-run Home-key result, frame or memory certification, or per-theme comparison from this experiment. Navigation retains 450 ms. Local logs in `private/tv-evidence/t1/` (read-base, read-fast, read-ready).
+
 ## Tools
 
 - `node tools/tv-mem.mjs <device> --secs 10 --label <name> --json <file>`: free memory, swap, and the resident memory,

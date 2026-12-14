@@ -6,6 +6,8 @@
 
 **T2 update.** The owner switched from HDMI 1 to Live TV before one approved software restart. Foyer opened the Store at the owner's request. The Store process ran with LG Home and Foyer absent in sampled reads. Only process checks count. Store functionality and the rest of T2 remain open. Preload was restored and read back enabled, Home null, membership unchanged. T3 is deferred pending compatibility testing. See [attended Store test](../native/system-replacement-feasibility.md#attended-store-test--14-dec-2026).
 
+**Installed after T2.** Development 0.5.1 now includes the [initial backdrop change](../native/validation.md#initial-backdrop-experiment--14-dec-2026) and the CI-compatible JSON comparison. Final checks found preload enabled, explicit Home null, membership intact, empty Stage 5 journal, trial off and neither lease name present. Foyer was closed. LG Home was running and native Foyer was absent at the final process check.
+
 This page separates three things that are easy to confuse:
 
 1. what is in the repository;
