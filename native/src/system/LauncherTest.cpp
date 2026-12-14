@@ -148,8 +148,8 @@ void LauncherTest::begin(const QString &test)
         m_original = valueOf(test, p, &m_originalPresent);
         m_applied = m_noopOk = false;
         m_deadline = 0;
-        m_haveJournal = true;
-        saveJournal();
+        m_haveJournal = saveJournal();
+        if (!m_haveJournal) return;
         say(QStringLiteral("begin %1: original %2, journal written").arg(test, m_originalPresent ? compact(m_original) : QStringLiteral("(absent)")));
     }, 8000);
 }
@@ -183,7 +183,11 @@ void LauncherTest::apply(int keepSeconds)
     keepSeconds = qBound(5, keepSeconds, 300);
     m_applied = true;
     m_deadline = QDateTime::currentMSecsSinceEpoch() + keepSeconds * 1000LL;
-    saveJournal();   // before the write: a crash from here on is restored at the next start
+    if (!saveJournal()) {   // keep the original journal, but never apply without a durable deadline
+        m_applied = m_noopOk = false;
+        m_deadline = 0;
+        return;
+    }
     m_limit.start(keepSeconds * 1000);
     const Call w = writeCall(0);
     say(QStringLiteral("apply %1 (restored within %2 s): %3 %4").arg(m_test).arg(keepSeconds).arg(w.uri, compact(w.params)));
@@ -261,7 +265,9 @@ void LauncherTest::clearOwnRecord(const QString &why)
     LunaBus::instance()->call(r.uri, r.params, [this, why](bool ok, const QJsonObject &p) {
         bool present = false;
         QJsonObject apps = valueOf(QStringLiteral("home"), p, &present).toObject();
-        if (!ok || !apps.value(QStringLiteral("home")).toString().startsWith(m_appId)) {
+        if (!ok || !present) { say(QStringLiteral("restore (%1): cannot verify the Home record").arg(why)); return; }
+        const QString home = apps.value(QStringLiteral("home")).toString();
+        if (home != m_appId && home != m_appId + QStringLiteral(".missing")) {
             say(QStringLiteral("restore (%1): no journal, and the Home record does not name Foyer: nothing to do (%2)").arg(why, compact(p)));
             return;
         }
@@ -287,15 +293,16 @@ QString LauncherTest::journal() const
     return m_haveJournal ? QStringLiteral("%1 applied=%2").arg(m_test).arg(m_applied) : QString();
 }
 
-void LauncherTest::saveJournal()
+bool LauncherTest::saveJournal()
 {
     QSaveFile f(m_path);
-    if (!f.open(QIODevice::WriteOnly)) { say(QStringLiteral("JOURNAL NOT WRITTEN: %1").arg(f.errorString())); return; }
-    f.write(QJsonDocument(QJsonObject {
+    const QByteArray data = QJsonDocument(QJsonObject {
         { "test", m_test }, { "original", m_original }, { "originalPresent", m_originalPresent },
         { "applied", m_applied }, { "deadline", double(m_deadline) },
-        { "written", QDateTime::currentDateTimeUtc().toString(Qt::ISODate) } }).toJson(QJsonDocument::Compact));
-    if (!f.commit()) say(QStringLiteral("JOURNAL NOT WRITTEN: %1").arg(f.errorString()));
+        { "written", QDateTime::currentDateTimeUtc().toString(Qt::ISODate) } }).toJson(QJsonDocument::Compact);
+    if (f.open(QIODevice::WriteOnly) && f.write(data) == data.size() && f.commit()) return true;
+    say(QStringLiteral("JOURNAL NOT WRITTEN: %1; test blocked").arg(f.errorString()));
+    return false;
 }
 
 void LauncherTest::clearJournal()

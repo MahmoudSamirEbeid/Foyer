@@ -174,7 +174,13 @@ Before the tests, the Home record read without `"home"`, the TV's own value. Aft
 - The stored record kept `"home"` as it was. A restart brought it back.
 - So from restart 1 (16:36) until the restore (16:54), the Home key would have opened Foyer. Only the tests pressed it.
 - Writing `"home": null` removes it for good: verified across restart 3. Home Chooser restores the same way (Source).
-- Foyer's code now restores with `"home": null` in both places: trial mode (`HomeSetting.cpp`, including its lease) and the Stage 5 tests (`LauncherTest.cpp`). A record read back without `"home"` no longer counts as restored. Built and linted; not yet run on the TV.
+- Foyer's code now restores with `"home": null` in both places: trial mode (`HomeSetting.cpp`, including its lease) and the Stage 5 tests (`LauncherTest.cpp`). A record read back without `"home"` no longer counts as restored. The original fix covered Stage 5 verification but trial verification still accepted any value other than Foyer. Trial restore now checks the whole expected object.
+
+### T1 follow-up, 14 Dec 2026
+
+**Verified** on the development 0.5.1 reinstall. Before and after installation, Home was explicitly null, membership was unchanged, preload was on, trial was off and Stage 5 had no journal. The original trial snapshot survived reinstall byte for byte. The no-op passed. At 19:44:58.744 the read returned Foyer. At 19:45:01.546 the first restore attempt matched the original object exactly, including null. An independent read at 19:45:04.224 agreed. A subsequent `restore5` with no journal found nothing to clear. Both named lease lookups returned missing before and after. No restart or trial activation. Local evidence in `private/tv-evidence/t1/`.
+
+**Untested** in T1: a genuinely missing key, an orphaned Foyer target, write failure, trial recovery and restart durability of this build. The fourth-attempt LG ID fallback in LauncherTest applies only when the original key was absent. An explicit null stays null.
 
 ### Resources
 

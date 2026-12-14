@@ -1,5 +1,9 @@
 # 03. Current state (handover snapshot, 14 Dec 2026)
 
+## Update after handover · 14 Dec 2026
+
+**Verified** at T1. Native 0.5.1 was reinstalled with the null restore fix and recovery guards. Stage 5 passed, Home is explicitly null, membership unchanged, preload enabled, trial off and both lease names absent. No restart. See [T1 evidence](../native/system-replacement-feasibility.md#t1-follow-up-14-dec-2026) and [delivery decisions](../native/delivery.md). The original snapshot below predates this update.
+
 This page separates three things that are easy to confuse:
 
 1. what is in the repository;

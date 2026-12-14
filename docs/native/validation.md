@@ -8,6 +8,10 @@ The web build (`io.github.mahmoudsamirebeid.foyer`) stays installed throughout a
 installs under its own ID (`io.github.mahmoudsamirebeid.foyernative`), so either can be removed without affecting the
 other.
 
+## T1 update · 14 Dec 2026
+
+**Verified** one same-version native 0.5.1 reinstall retained the inactive trial file byte for byte. This does not establish retention across removal, version changes or Developer Mode expiry. See [T1](system-replacement-feasibility.md#t1-follow-up-14-dec-2026).
+
 ## Tools
 
 - `node tools/tv-mem.mjs <device> --secs 10 --label <name> --json <file>`: free memory, swap, and the resident memory,

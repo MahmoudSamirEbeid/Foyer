@@ -78,6 +78,7 @@ void HomeSetting::writeRecord(const QJsonObject &apps, const std::function<void(
 
 void HomeSetting::atStart(const QVariantMap &p)
 {
+    if (!m_on) { request(p); return; }
     int count = 0;
     { QFile f(m_countFile); if (f.open(QIODevice::ReadOnly)) count = f.readAll().trimmed().toInt(); }
     { QSaveFile f(m_countFile); if (f.open(QIODevice::WriteOnly)) { f.write(QByteArray::number(count + 1)); f.commit(); } }
@@ -91,6 +92,7 @@ void HomeSetting::atStart(const QVariantMap &p)
 
 void HomeSetting::firstFrame()
 {
+    if (!m_on) return;
     QSaveFile f(m_countFile);
     if (f.open(QIODevice::WriteOnly)) { f.write("0"); f.commit(); }
 }
@@ -98,7 +100,10 @@ void HomeSetting::firstFrame()
 void HomeSetting::request(const QVariantMap &p)
 {
     const QString ask = p.value(QStringLiteral("foyerHome")).toString();
+    // An inactive trial may still have an old snapshot. Leave Stage 5 recovery to its own journal.
+    if (p.contains(QStringLiteral("restore5")) && !m_on && ask != QLatin1String("off")) return;
     if (ask == QLatin1String("off") || p.contains(QStringLiteral("restore5"))) { turnOff(ask == QLatin1String("off") ? QStringLiteral("asked") : QStringLiteral("restore5")); return; }
+    if (!m_dev) return;
     if (ask == QLatin1String("on")) { turnOn(p.value(QStringLiteral("leaseHours"), 24).toInt(), !(m_dev && p.value(QStringLiteral("leaseTest")).toBool())); return; }
     if (!m_on) return;
     // On: renew the lease. If the record no longer names Foyer (the lease fired, or the TV rewrote the record at
@@ -116,6 +121,7 @@ void HomeSetting::request(const QVariantMap &p)
 
 void HomeSetting::turnOn(int leaseHours, bool persistLease)
 {
+    if (!m_dev) return;
     m_leaseHours = qBound(m_dev ? 0 : 1, leaseHours, 168);   // 0: a two-minute lease, development packages only
     m_persist = persistLease || !m_dev;   // only a development package may keep a lease out of the store
     readRecord([this](bool ok, const QJsonObject &apps) {
@@ -139,15 +145,19 @@ void HomeSetting::turnOn(int leaseHours, bool persistLease)
 
 void HomeSetting::turnOff(const QString &why)
 {
-    if (m_haveOriginal) { restoreAttempt(1, why); return; }
+    if (m_on && m_haveOriginal) { restoreAttempt(1, why); return; }
     // Never turned on here: only make sure the record does not name Foyer
     readRecord([this, why](bool ok, const QJsonObject &apps) {
-        if (ok && apps.value(QStringLiteral("home")).toString() == m_appId) {
+        if (!ok) { Host::log(QStringLiteral("home setting: TV did not answer; off NOT VERIFIED")); return; }
+        if (apps.value(QStringLiteral("home")).toString() == m_appId) {
             m_original = apps;
             m_original.remove(QStringLiteral("home"));
             m_haveOriginal = true;
             restoreAttempt(1, why);
             return;
+        }
+        if (apps.value(QStringLiteral("home")).isNull()) {
+            Host::log(QStringLiteral("home setting: off (%1) verified after read; home is null").arg(why));
         }
         cancelLease();
         m_on = false;
@@ -170,7 +180,7 @@ void HomeSetting::restoreAttempt(int attempt, const QString &why)
 {
     writeRecord(restoreRecord(), [this, attempt, why](bool) {
         readRecord([this, attempt, why](bool ok, const QJsonObject &now) {
-            const bool back = ok && now.value(QStringLiteral("home")).toString() != m_appId;
+            const bool back = ok && now == restoreRecord() && now.value(QStringLiteral("home")).toString() != m_appId;
             if (back || attempt >= 6) {
                 Host::log(QStringLiteral("home setting: off (%1) %2 after %3 attempt(s); record now %4")
                           .arg(why, back ? QStringLiteral("verified") : QStringLiteral("NOT VERIFIED, the lease stays"))

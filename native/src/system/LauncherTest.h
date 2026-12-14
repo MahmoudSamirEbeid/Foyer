@@ -49,7 +49,7 @@ private:
     Call writeCall(int what, int attempt = 0) const;
     bool restored(const QString &test, const QJsonValue &now, bool nowPresent, QString *how) const;
     void clearOwnRecord(const QString &why);
-    void saveJournal();
+    bool saveJournal();
     void clearJournal();
     void restoreAttempt(int attempt, const QString &why);
 

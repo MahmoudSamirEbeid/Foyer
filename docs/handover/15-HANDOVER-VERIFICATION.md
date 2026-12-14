@@ -2,6 +2,10 @@
 
 Checks run on 14 Dec 2026 in the permanent workspace `D:\TV\Foyer`, before the handover commit was pushed. Each result is what the command printed. Nothing on the TV was changed for the handover; the only TV contact was a read-only app list.
 
+## Independent follow-up · 14 Dec 2026
+
+**Verified** clean handover checkout at `3c3075c`, Git integrity, relative documentation links and three green jobs on draft PR #1 (run 49341146966). T1 passed on the installed development build with additional recovery guards. See [measurements and limits](../native/system-replacement-feasibility.md#t1-follow-up-14-dec-2026). Earlier sections describe the historical baseline.
+
 ## 1. Workspace and Git
 
 | Check | Result |
