@@ -2,7 +2,7 @@
 /* Build native Foyer for the TV (32-bit ARM, webOS 25) from Windows or Linux.
 
      node native/tools/build.mjs fetch                 download and verify the pinned toolchain (native/toolchain.json)
-     node native/tools/build.mjs [options]             build bin/foyer (with the Home-button helper) and stage the app
+     node native/tools/build.mjs [options]             build bin/foyer and stage the app
        --libs tv|stubs     link against the TV's Qt libraries (FOYER_TOOLCHAIN/tvlib, never committed) or against stub
                            libraries made from native/stubs/needed-symbols.txt (CI). Default: tv when present.
        --jobs N            compile N files at once (default 1, to keep the machine quiet)
@@ -120,6 +120,7 @@ function mocAll(t, inc) {
   const dir = path.join(OUT, 'moc'); mkdir(dir);
   const out = [];
   for (const h of walk(path.join(NATIVE, 'src')).filter(f => f.endsWith('.h'))) {
+    if (path.basename(h) === 'HomeHelper.h') continue;
     if (!/\bQ_(OBJECT|GADGET)\b/.test(fs.readFileSync(h, 'utf8'))) continue;
     const o = path.join(dir, `moc_${path.basename(h, '.h')}.cpp`);
     if (!fs.existsSync(o) || fs.statSync(o).mtimeMs < fs.statSync(h).mtimeMs) {
@@ -172,29 +173,15 @@ function link(t, objs, libDir) {
   return bin;
 }
 
-/* The Home-button helper (native/helper): plain C, no Qt, linked into bin/foyer and run as `bin/foyer --home-helper`.
-   It cannot be a program of its own: the TV grants the system bus by executable, and refused a second one (measured
-   14 Dec 2026). Its Home-button rules are tested on this computer first. */
-function buildHelper(t, test) {
+// Historical filter regression test runs on the host only. No helper is linked into any TV build.
+function testFilter(t) {
   const dir = path.join(NATIVE, 'helper');
-  if (test) {
-    const exe = path.join(OUT, 'helper', WIN ? 'test-filter.exe' : 'test-filter'); mkdir(path.dirname(exe));
-    const c = run(t.zig, ['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-O1', path.join(dir, 'test-filter.c'), path.join(dir, 'filter.c'), '-o', exe]);
-    if (c.status !== 0) die(`helper test build failed\n${c.stderr}`);
-    const r = run(exe, []);
-    if (r.status !== 0) die(`helper tests failed\n${r.stdout}${r.stderr}`);
-    log(`test ${r.stdout.trim()}`);
-  }
-  const objs = [];
-  for (const f of ['foyer-home.c', 'filter.c']) {
-    const o = path.join(OUT, 'obj', `helper_${f.replace(/\.c$/, '.o')}`); mkdir(path.dirname(o));
-    const r = run(t.zig, ['cc', ...TARGET, '-std=gnu11', '-O2', '-fPIC', '-fvisibility=hidden', '-Wall', '-Wextra', '-Werror',
-      '-Dmain=foyer_home_main', '-c', path.join(dir, f), '-o', o]);
-    if (r.status !== 0) die(`helper build failed\n${r.stderr}`);
-    objs.push(o);
-  }
-  log('cc   native/helper (the Home-button helper)');
-  return objs;
+  const exe = path.join(OUT, 'helper', WIN ? 'test-filter.exe' : 'test-filter'); mkdir(path.dirname(exe));
+  const c = run(t.zig, ['cc', '-std=c11', '-Wall', '-Wextra', '-Werror', '-O1', path.join(dir, 'test-filter.c'), path.join(dir, 'filter.c'), '-o', exe]);
+  if (c.status !== 0) die(`helper test build failed\n${c.stderr}`);
+  const r = run(exe, []);
+  if (r.status !== 0) die(`helper tests failed\n${r.stdout}${r.stderr}`);
+  log(`test ${r.stdout.trim()}`);
 }
 
 /* ---------- stage and package ---------- */
@@ -295,9 +282,10 @@ async function main() {
   else if (libsMode !== 'tv') die('--libs must be tv or stubs');
   log(`libs ${libsMode}`);
   const mocs = mocAll(t, inc);
-  const sources = [...walk(path.join(NATIVE, 'src')).filter(f => f.endsWith('.cpp')), ...mocs];
+  const sources = [...walk(path.join(NATIVE, 'src')).filter(f => f.endsWith('.cpp') && path.basename(f) !== 'HomeHelper.cpp'), ...mocs];
   const objs = await compileAll(t, inc, sources, Number(opt('--jobs') || 1));
-  const bin = link(t, [...objs, ...buildHelper(t, args.includes('--lint'))], libDir);
+  if (args.includes('--lint')) testFilter(t);
+  const bin = link(t, objs, libDir);
   if (args.includes('--needed')) {
     if (libsMode !== 'tv') die('--needed needs --libs tv');
     const lines = neededQtSymbols(bin, tvlib);

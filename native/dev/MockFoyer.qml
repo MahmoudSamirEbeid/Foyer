@@ -86,6 +86,7 @@ QtObject {
         property string foreground: ""
         signal launched(string appId, bool ok, string error)
         function launch(id, p) { console.log("launch " + id) }
+        function checkLauncherRoles(recover) { console.log("launcher roles unavailable in preview") }
         property QtObject model: QtObject {
             property var rows: Mock.apps.map(function (r) { var m = Object.assign({}, r); m.appId = r.id; return m })   // as AppsModel::normalised
             property int count: rows.length

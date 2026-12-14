@@ -42,6 +42,7 @@ public:
 
     // Opens an app or input by ID. The result arrives as launched(id, ok, error).
     Q_INVOKABLE void launch(const QString &appId, const QVariantMap &params = QVariantMap());
+    Q_INVOKABLE void checkLauncherRoles(bool recover);
     // true/false when the TV says whether an app is installed, through installedResult(appId, installed)
     Q_INVOKABLE void checkInstalled(const QString &appId);
 
@@ -54,5 +55,6 @@ signals:
 private:
     void setState(const QString &s) { if (s != m_state) { m_state = s; emit stateChanged(); } }
     AppsModel m_model;
+    void launchThroughSam(const QString &appId, const QVariantMap &params);
     QString m_foreground, m_state = QStringLiteral("loading");
 };

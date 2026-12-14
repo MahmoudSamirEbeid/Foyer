@@ -184,8 +184,8 @@ FocusScope {
         target: foyer.host; ignoreUnknownSignals: true
         onLaunchParamsChanged: {
             var p = foyer.host.launchParams;
-            // the Home-button helper, or the TV itself once Foyer is the Home key's app (Stage 5: launchType "homeKey")
-            if (p.from === "home-button" || p.launchType === "homeKey") { shell.leaveAmbient("home"); shell.toTop(); }
+            // SAM relaunches Foyer when the Home key targets it.
+            if (p.launchType === "homeKey") { shell.leaveAmbient("home"); shell.toTop(); }
             if (p.theme) shell.useTheme(String(p.theme));
             if (foyer.host.dev && p.dev) shell.devRun(String(p.dev), String(p.tag || ""));
         }
@@ -229,11 +229,6 @@ FocusScope {
             else if (c === "luna") { var lc = Qt.atob(a), sp = lc.indexOf(" "); foyer.probe.call(lc.slice(0, sp), lc.slice(sp + 1)); gap = 600; }
             else if (c === "ikey") { foyer.probe.injectKey(({ home: 773, back: 412 })[a] || +a || 0); gap = devNext.keyGap; }
             else if (c === "ambient") { shell.enterAmbient("dev"); if (a === "still") shell.ambientDrift = false; gap = 1500; }
-            // the Home-button helper's read-only observer (HomeHelper.cpp), for a number of seconds; "helperstop" ends it
-            else if (c === "helper") foyer.host.note("helper observe " + foyer.homeHelper.observe(+a || 600) + " " + foyer.homeHelper.running());
-            else if (c === "helperstop") foyer.homeHelper.stop();
-            // one key press from a detached process after a delay, "presslater:home:8000" (outlives Foyer)
-            else if (c === "presslater") { var pl = a.split(":"); foyer.host.note("presslater " + foyer.homeHelper.pressLater(({ home: 773, back: 412 })[pl[0]] || +pl[0] || 0, +pl[1] || 5000)); }
             // Stage 5 (LauncherTest.cpp): s5read:TEST, s5begin:TEST, s5noop, s5apply:SECONDS, s5restore, s5forget, s5journal
             else if (c === "s5read") foyer.launcherTest.read(a);
             else if (c === "s5begin") { foyer.launcherTest.begin(a); gap = 1500; }
@@ -241,10 +236,10 @@ FocusScope {
             else if (c === "s5apply") { foyer.launcherTest.apply(+a || 20); gap = 2500; }
             else if (c === "s5restore") { foyer.launcherTest.restore(); gap = 3000; }
             else if (c === "s5forget") foyer.launcherTest.forgetJournalFile();
-            // trial mode (HomeSetting.h): homeon:HOURS (a test lease, not stored; 0 = two minutes), homeoff, homestatus
-            else if (c === "homeon") { foyer.homeSetting.turnOn(a === "" ? 1 : parseInt(a), false); gap = 2500; }
+            // Recovery of old trials only.
             else if (c === "homeoff") { foyer.homeSetting.turnOff("asked"); gap = 2500; }
             else if (c === "homestatus") foyer.host.note("home setting: " + foyer.homeSetting.status);
+            else if (c === "roles") { foyer.apps.checkLauncherRoles(false); gap = 3300; }
             else if (c === "s5journal") foyer.host.note("stage5 journal: " + (foyer.launcherTest.journal() || "empty"));
             else if (c === "idle") foyer.host.note("idle " + Math.round(foyer.screenSaver.idleMs()) + " ms, screensaver " + foyer.screenSaver.state + ", requests " + foyer.screenSaver.requests + ", ambient " + shell.ambient);
             else if (c === "theme") { shell.useTheme(a); gap = 2500; }
@@ -258,7 +253,7 @@ FocusScope {
     // that always works, whatever state the screen is in.
     property var backTimes: []
     // Home inside Foyer (Stage 1, main.qml claims the key for Foyer's window): back to the top of Home. Three presses
-    // within two seconds open LG's Home, the same way out the Home-button helper keeps.
+    // within two seconds recover LG Home only while both system roles still belong to it.
     readonly property var homeKeys: [Qt.Key_Super_L, Qt.Key_Super_R, Qt.Key_Meta, Qt.Key_HomePage, Qt.Key_Home]
     property var homeTimes: []
     function homeKey() {
@@ -268,10 +263,7 @@ FocusScope {
         if (recent.length >= 3) {
             homeTimes = [];
             saveView();
-            // the Home-button helper would bring Foyer straight back, so it stops first (relay mode only)
-            if (foyer.homeHelper.running().indexOf("relay") >= 0) foyer.homeHelper.stop();
-            foyer.host.note("home x3: opening LG Home");
-            foyer.apps.launch("com.webos.app.home");
+            foyer.apps.checkLauncherRoles(true);
             return;
         }
         toTop();

@@ -3,9 +3,11 @@
 #include "platform/LunaBus.h"
 
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QUrl>
 
 static const QString kAm = QStringLiteral("luna://com.webos.applicationManager/");
+static const QString kLgHome = QStringLiteral("com.webos.app.home");
 
 QHash<int, QByteArray> AppsModel::roleNames() const
 {
@@ -52,7 +54,10 @@ void AppsModel::reset(const QVariantList &points)
 {
     beginResetModel();
     m_rows.clear();
-    for (const QVariant &p : points) m_rows << normalised(p.toMap());
+    for (const QVariant &p : points) {
+        const QVariantMap point = normalised(p.toMap());
+        if (point.value(QStringLiteral("appId")).toString() != kLgHome) m_rows << point;
+    }
     endResetModel();
     emit countChanged();
 }
@@ -61,6 +66,7 @@ void AppsModel::upsert(const QVariantMap &point)
 {
     const QVariantMap p = normalised(point);
     const QString lp = p.value(QStringLiteral("launchPointId")).toString();
+    if (p.value(QStringLiteral("appId")).toString() == kLgHome) { remove(lp); return; }
     for (int i = 0; i < m_rows.size(); ++i) {
         if (m_rows.at(i).value(QStringLiteral("launchPointId")).toString() == lp) {
             QVariantMap merged = m_rows.at(i);
@@ -118,6 +124,35 @@ void Apps::start()
 }
 
 void Apps::launch(const QString &appId, const QVariantMap &params)
+{
+    if (appId == kLgHome) {
+        emit launched(appId, false, QStringLiteral("reserved for stock launcher recovery"));
+        return;
+    }
+    launchThroughSam(appId, params);
+}
+
+// Home-key settings alone say nothing about the compositor and SAM's last-app target.
+void Apps::checkLauncherRoles(bool recover)
+{
+    LunaBus::instance()->call(QStringLiteral("luna://com.webos.service.systemprofile/getProfiles"),
+        { { "names", QJsonArray { "defaultApps", "idleApp" } } }, [this, recover](bool ok, const QJsonObject &reply) {
+        const auto profiles = reply.value(QStringLiteral("profiles")).toObject();
+        const auto defaults = profiles.value(QStringLiteral("defaultApps")).toObject();
+        const auto idle = profiles.value(QStringLiteral("idleApp")).toObject();
+        const QString homeId = defaults.value(QStringLiteral("categories")).toObject().value(QStringLiteral("home")).toString();
+        const QString idleId = idle.value(QStringLiteral("appId")).toString();
+        const bool known = ok && defaults.value(QStringLiteral("support")).toBool()
+            && idle.value(QStringLiteral("support")).toBool() && !homeId.isEmpty() && !idleId.isEmpty();
+        const bool stock = known && homeId == kLgHome && idleId == kLgHome;
+        Host::log(QStringLiteral("launcher roles: %1 home=%2 idle=%3")
+            .arg(!known ? QStringLiteral("unknown") : stock ? QStringLiteral("stock") : QStringLiteral("custom"))
+            .arg(homeId, idleId));
+        if (recover && stock) launchThroughSam(kLgHome, {});
+    }, 3000);
+}
+
+void Apps::launchThroughSam(const QString &appId, const QVariantMap &params)
 {
     QJsonObject req { { "id", appId } };
     if (!params.isEmpty()) req.insert(QStringLiteral("params"), QJsonObject::fromVariantMap(params));

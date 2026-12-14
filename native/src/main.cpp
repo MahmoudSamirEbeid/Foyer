@@ -14,7 +14,6 @@
 #include "platform/LunaBus.h"
 #include "system/Apps.h"
 #include "system/Probe.h"
-#include "system/HomeHelper.h"
 #include "system/LauncherTest.h"
 #include "system/HomeSetting.h"
 #include "system/ScreenSaver.h"
@@ -74,13 +73,8 @@ static void toLog(QtMsgType type, const QMessageLogContext &, const QString &msg
     Host::log(QStringLiteral("qt-%1 %2").arg(QLatin1String(kinds[qBound(0, int(type), 4)]), msg));
 }
 
-extern "C" int foyer_home_main(int argc, char **argv);   // native/helper/foyer-home.c
-
 int main(int argc, char **argv)
 {
-    // The Home-button helper runs from this same executable (the TV grants the system bus by executable). It starts
-    // before anything of Qt's is set up.
-    if (argc > 1 && std::strcmp(argv[1], "--home-helper") == 0) return foyer_home_main(argc - 1, argv + 1);
     if (argc > 1 && std::strcmp(argv[1], "--premain") == 0) return 0;   // measures the loader alone
     const double tMain = Host::sinceProcessStart();
 
@@ -119,8 +113,8 @@ int main(int argc, char **argv)
     // (or when its test's time runs out). A launch with {"restore5": true} restores at once.
     LauncherTest launcherTest(host.dataDir(), host.appId(), host.dev());
     launcherTest.restorePending(host.launchParams().contains(QStringLiteral("restore5")) ? QStringLiteral("asked at launch") : QStringLiteral("start"));
-    // Foyer as the Home-key app (trial mode): crash guard, launch requests, the lease (HomeSetting.h)
-    HomeSetting homeSetting(host.dataDir(), host.appId(), host.dev());
+    // Keep recovery for old trial records. A normal launch never changes the Home assignment.
+    HomeSetting homeSetting(host.dataDir(), host.appId());
     homeSetting.atStart(host.launchParams());
 
     Store store(host.dataDir() + QStringLiteral("/state.json"));
@@ -144,13 +138,12 @@ int main(int argc, char **argv)
     ScreenSaver screenSaver;
     app.installEventFilter(&screenSaver);
     screenSaver.start(host.appId());
-    HomeHelper homeHelper(host.appDir(), host.dataDir(), host.appId(), host.dev());
 
     Foyer foyer;
     foyer.host = &host; foyer.lifecycle = &lifecycle; foyer.store = &store; foyer.theme = &theme; foyer.i18n = &i18n;
     foyer.clock = &clock; foyer.pack = &pack; foyer.apps = &apps; foyer.inputs = &inputs; foyer.audio = &audio;
     foyer.power = &power; foyer.tvSettings = &tvSettings; foyer.frames = &frames; foyer.probe = &probe;
-    foyer.screenSaver = &screenSaver; foyer.homeHelper = &homeHelper; foyer.launcherTest = &launcherTest; foyer.homeSetting = &homeSetting;
+    foyer.screenSaver = &screenSaver; foyer.launcherTest = &launcherTest; foyer.homeSetting = &homeSetting;
 
     // Close: QML saves its view in its own handler on lifecycle.closing; this one was connected first, so it only
     // schedules the write and exit for after the signal has reached QML. A watchdog makes sure the process is gone

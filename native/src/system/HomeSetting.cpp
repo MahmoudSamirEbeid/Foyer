@@ -16,9 +16,9 @@ const int kGuardStarts = 3;
 QString text(const QJsonObject &o) { return QString::fromUtf8(QJsonDocument(o).toJson(QJsonDocument::Compact)); }
 }
 
-HomeSetting::HomeSetting(const QString &dataDir, const QString &appId, bool dev, QObject *parent)
+HomeSetting::HomeSetting(const QString &dataDir, const QString &appId, QObject *parent)
     : QObject(parent), m_file(dataDir + QStringLiteral("/home-setting.json")),
-      m_countFile(dataDir + QStringLiteral("/starts-without-frame")), m_appId(appId), m_dev(dev)
+      m_countFile(dataDir + QStringLiteral("/starts-without-frame")), m_appId(appId)
 {
     load();
     m_status = m_on ? QStringLiteral("on") : QStringLiteral("off");
@@ -32,13 +32,11 @@ void HomeSetting::load()
     m_on = o.value(QStringLiteral("on")).toBool();
     m_haveOriginal = o.value(QStringLiteral("original")).isObject();
     m_original = o.value(QStringLiteral("original")).toObject();
-    m_leaseHours = qBound(m_dev ? 0 : 1, o.value(QStringLiteral("leaseHours")).toInt(24), 168);
-    m_persist = o.value(QStringLiteral("persistLease")).toBool(true);
 }
 
 void HomeSetting::save()
 {
-    QJsonObject o { { "on", m_on }, { "leaseHours", m_leaseHours }, { "persistLease", m_persist },
+    QJsonObject o { { "on", m_on },
                     { "written", QDateTime::currentDateTime().toString(Qt::ISODate) } };
     if (m_haveOriginal) o.insert(QStringLiteral("original"), m_original);
     QSaveFile f(m_file);
@@ -50,13 +48,6 @@ void HomeSetting::setStatus(const QString &s)
 {
     m_status = s;
     emit changed();
-}
-
-QJsonObject HomeSetting::withFoyer() const
-{
-    QJsonObject a = m_original;
-    a.insert(QStringLiteral("home"), m_appId);
-    return a;
 }
 
 void HomeSetting::readRecord(const Apps &done)
@@ -103,44 +94,6 @@ void HomeSetting::request(const QVariantMap &p)
     // An inactive trial may still have an old snapshot. Leave Stage 5 recovery to its own journal.
     if (p.contains(QStringLiteral("restore5")) && !m_on && ask != QLatin1String("off")) return;
     if (ask == QLatin1String("off") || p.contains(QStringLiteral("restore5"))) { turnOff(ask == QLatin1String("off") ? QStringLiteral("asked") : QStringLiteral("restore5")); return; }
-    if (!m_dev) return;
-    if (ask == QLatin1String("on")) { turnOn(p.value(QStringLiteral("leaseHours"), 24).toInt(), !(m_dev && p.value(QStringLiteral("leaseTest")).toBool())); return; }
-    if (!m_on) return;
-    // On: renew the lease. If the record no longer names Foyer (the lease fired, or the TV rewrote the record at
-    // boot), the setting is still on, so Foyer is put back.
-    readRecord([this](bool ok, const QJsonObject &apps) {
-        if (ok && apps.value(QStringLiteral("home")).toString() != m_appId) {
-            Host::log(QStringLiteral("home setting: on, but the record is %1; setting it again").arg(text(apps)));
-            turnOn(m_leaseHours, m_persist);
-            return;
-        }
-        if (!ok) Host::log(QStringLiteral("home setting: could not read the record; the lease is renewed anyway"));
-        armLease();
-    });
-}
-
-void HomeSetting::turnOn(int leaseHours, bool persistLease)
-{
-    if (!m_dev) return;
-    m_leaseHours = qBound(m_dev ? 0 : 1, leaseHours, 168);   // 0: a two-minute lease, development packages only
-    m_persist = persistLease || !m_dev;   // only a development package may keep a lease out of the store
-    readRecord([this](bool ok, const QJsonObject &apps) {
-        if (!ok) { Host::log(QStringLiteral("home setting: the TV did not answer; still off")); setStatus(QStringLiteral("off: the TV did not answer")); return; }
-        if (apps.value(QStringLiteral("home")).toString() != m_appId) { m_original = apps; m_haveOriginal = true; }
-        else if (!m_haveOriginal) { m_original = apps; m_original.remove(QStringLiteral("home")); m_haveOriginal = true; }
-        m_on = true;
-        save();   // the original is on disk before the record changes
-        writeRecord(withFoyer(), [this](bool wrote) {
-            readRecord([this, wrote](bool rok, const QJsonObject &now) {
-                const bool good = wrote && rok && now.value(QStringLiteral("home")).toString() == m_appId;
-                Host::log(QStringLiteral("home setting: on %1; original %2, record now %3")
-                          .arg(good ? QStringLiteral("(verified)") : QStringLiteral("FAILED"), text(m_original), text(now)));
-                if (!good) { restoreAttempt(1, QStringLiteral("turning on failed")); return; }
-                armLease();
-                setStatus(QStringLiteral("on"));
-            });
-        });
-    });
 }
 
 void HomeSetting::turnOff(const QString &why)
@@ -193,25 +146,6 @@ void HomeSetting::restoreAttempt(int attempt, const QString &why)
             QTimer::singleShot(500 * attempt, this, [this, attempt, why] { restoreAttempt(attempt + 1, why); });
         });
     });
-}
-
-void HomeSetting::armLease()
-{
-    const qint64 secs = m_leaseHours > 0 ? qint64(m_leaseHours) * 3600 : 120;
-    const QString start = QDateTime::currentDateTime().addSecs(secs).toString(QStringLiteral("yyyy-MM-dd HH:mm:ss"));
-    const QJsonObject activity {
-        { "name", QString(m_appId + QStringLiteral(".homelease")) },
-        { "description", QStringLiteral("Foyer: give the Home key back to LG Home if Foyer has not started for %1 h").arg(m_leaseHours) },
-        { "type", QJsonObject { { "foreground", true }, { "persist", m_persist } } },
-        { "schedule", QJsonObject { { "start", start }, { "local", true } } },
-        { "callback", QJsonObject { { "method", QString(kSettings + QStringLiteral("setSystemSettings")) },
-                                    { "params", QJsonObject { { "category", "general" }, { "settings", QJsonObject { { "defaultApps", restoreRecord() } } } } } } },
-    };
-    LunaBus::instance()->call(kActivity + QStringLiteral("create"), QJsonObject { { "activity", activity }, { "start", true }, { "replace", true } },
-                              [this, start](bool ok, const QJsonObject &r) {
-        Host::log(QStringLiteral("home setting: lease %1 until %2 (%3): %4").arg(ok ? QStringLiteral("set") : QStringLiteral("NOT set"), start,
-                  m_persist ? QStringLiteral("kept across restarts") : QStringLiteral("test lease, not stored"), text(r)));
-    }, 8000);
 }
 
 void HomeSetting::cancelLease()
