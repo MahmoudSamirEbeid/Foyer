@@ -18,6 +18,11 @@ Status, 14 Dec 2026:
   - A scheduled entry in the TV's activity manager can give the Home key back to LG Home with no Foyer process running, even after Foyer is removed. That is the base of trial mode's recovery.
   - The attended trial is approved, with the owner present, and has not run yet.
   - Stage 3's relay mode is cancelled.
+  - Stage 6 is **not activated**. The owner's target (14 Dec 2026) is genuine replacement without any helper, watcher or scheduler workaround, so the lease counts as an external workaround, not as permanent architecture.
+- **Architecture study** (14 Dec 2026, read-only): `launcher-architecture.md`. It answers whether Foyer can take LG Home's role itself, rather than run beside it:
+  - Without root, only the Home key's app can be Foyer.
+  - The compositor's home app, the idle app, the boot app, keep-alive and preload all need root.
+  - A system app identity, or LG Home's own ID, is out of reach even with root, short of firmware changes.
 
 Each stage that changes TV state runs only after its own safety review and the owner's separate approval. That
 includes stages that are easy to undo.
@@ -462,6 +467,9 @@ Tried and reverted: the TV sets `QSG_PROGRAM_BINARY_STORE` to `/var/cache/qsg-sh
 Foyer is not preloaded and nothing of it stays running: the lifecycle stays on demand.
 
 #### Trial mode (native/src/system/HomeSetting.cpp)
+
+Not activated. The owner ruled out scheduler-based mechanisms for the permanent architecture (`launcher-architecture.md`). The code stays in the development tree, unused on the TV.
+
 
 - **On** (`{"foyerHome":"on","leaseHours":24}`, or `node native/tools/tv.mjs <device> home on 24`):
   1. Foyer saves the record as it is, the original, in its data folder.
