@@ -24,7 +24,8 @@ QtObject {
     property QtObject probe: QtObject { function run(files, ms) { console.log("probe " + files) } function injectKey(code) { console.log("inject " + code) } }
     // The TV's screensaver question never comes on the desktop; Ambient Mode starts after the theme's idle minutes,
     // or with the dev step "ambient".
-    property QtObject homeHelper: QtObject { function running() { return "" } function observe(s) { return false } function stop() {} }
+    property QtObject homeHelper: QtObject { function running() { return "" } function observe(s) { return false } function stop() {} function pressLater(c, d) { return false } }
+    property QtObject launcherTest: QtObject { function read(t) {} function begin(t) {} function noop() {} function apply(s) {} function restore() {} function journal() { return "" } function forgetJournalFile() {} }
     property QtObject screenSaver: QtObject {
         property bool hold: false
         property string state: "unavailable"

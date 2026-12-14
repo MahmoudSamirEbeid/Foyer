@@ -15,6 +15,7 @@
 #include "system/Apps.h"
 #include "system/Probe.h"
 #include "system/HomeHelper.h"
+#include "system/LauncherTest.h"
 #include "system/ScreenSaver.h"
 #include "system/Tv.h"
 
@@ -94,6 +95,8 @@ int main(int argc, char **argv)
     host.mark(QStringLiteral("main"), tMain);
     host.mark(QStringLiteral("app"));
     Host::log(QStringLiteral("start %1 %2, main at %3 ms, sam disk cache %4").arg(host.appId(), host.version()).arg(tMain, 0, 'f', 0).arg(samCache));
+    // How the TV started Foyer (its icon, a launch with parameters, or the Home key once Foyer is the home app)
+    if (argc > 1) Host::log(QStringLiteral("launch request ") + QString::fromUtf8(argv[1]).left(400));
 
     // Bus and lifecycle first: replies arrive while QML is still loading.
     LunaBus::instance()->open(host.appId());
@@ -102,6 +105,10 @@ int main(int argc, char **argv)
     Host::log(QStringLiteral("bus ") + QString::fromUtf8(QJsonDocument(LunaBus::instance()->status()).toJson(QJsonDocument::Compact)));
     Lifecycle lifecycle;
     lifecycle.start();
+    // Stage 5 recovery first, before anything that could fail: a launcher setting a test left behind is put back now
+    // (or when its test's time runs out). A launch with {"restore5": true} restores at once.
+    LauncherTest launcherTest(host.dataDir(), host.appId(), host.dev());
+    launcherTest.restorePending(host.launchParams().contains(QStringLiteral("restore5")) ? QStringLiteral("asked at launch") : QStringLiteral("start"));
 
     Store store(host.dataDir() + QStringLiteral("/state.json"));
     store.load();
@@ -130,7 +137,7 @@ int main(int argc, char **argv)
     foyer.host = &host; foyer.lifecycle = &lifecycle; foyer.store = &store; foyer.theme = &theme; foyer.i18n = &i18n;
     foyer.clock = &clock; foyer.pack = &pack; foyer.apps = &apps; foyer.inputs = &inputs; foyer.audio = &audio;
     foyer.power = &power; foyer.tvSettings = &tvSettings; foyer.frames = &frames; foyer.probe = &probe;
-    foyer.screenSaver = &screenSaver; foyer.homeHelper = &homeHelper;
+    foyer.screenSaver = &screenSaver; foyer.homeHelper = &homeHelper; foyer.launcherTest = &launcherTest;
 
     // Close: QML saves its view in its own handler on lifecycle.closing; this one was connected first, so it only
     // schedules the write and exit for after the signal has reached QML. A watchdog makes sure the process is gone
@@ -170,8 +177,10 @@ int main(int argc, char **argv)
     // window forward; QML reads the new parameters from host.launchParams.
     // On webOS a window behind another app is minimised by the compositor; asking for full screen again is what
     // brings it back to the front (requestActivate is not supported on the TV's Wayland).
-    QObject::connect(&lifecycle, &Lifecycle::relaunched, &host, [&host, &engine](const QVariantMap &params) {
+    QObject::connect(&lifecycle, &Lifecycle::relaunched, &host, [&host, &engine, &launcherTest](const QVariantMap &params) {
         host.setLaunchParams(params);
+        Host::log(QStringLiteral("relaunch parameters ") + QString::fromUtf8(QJsonDocument(QJsonObject::fromVariantMap(params)).toJson(QJsonDocument::Compact)));
+        if (params.contains(QStringLiteral("restore5"))) launcherTest.restorePending(QStringLiteral("asked by relaunch"));
         if (auto *w = qobject_cast<QQuickWindow *>(engine.rootObjects().value(0))) {
             Host::log(QStringLiteral("relaunch: window state %1, app state %2").arg(int(w->windowStates())).arg(int(QGuiApplication::applicationState())));
             if (QGuiApplication::applicationState() != Qt::ApplicationActive) w->showFullScreen();

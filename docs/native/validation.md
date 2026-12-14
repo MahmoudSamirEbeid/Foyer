@@ -32,6 +32,7 @@ The table gives the median of the three runs.
 | Native 0.4.0, Premiere Home | 141.3 MB | 419.7 MB | 32.7 MB (+2.2 MB swapped) | 0.0% | 16.6% | 1.71 s to the first frame (median of 5) |
 | Native 0.5.0 plus the helper's read-only observer | not measured | not measured | Foyer as above; helper 2.4–2.6 MB, of which 0.1 MB its own (6.4 MB at start) | helper 0.008% | not measured | as native 0.5.0 |
 | Native with the helper relaying Home (needs approval) | not measured | not measured | not measured | not measured | not measured | not measured |
+| Native 0.5.1 as the Home key's app (Stage 5 test, restored) | 145.7 → 160.6 MB in the 10 s after Home with LG Home; 150.7 → 186.7 MB with Foyer | not measured | Foyer 42–45 MB while open, none once another app opens; LG Home stays (28–38 MB, +14–19 MB swapped); no helper | Foyer 0 ticks in 20 s, settled | 32.7% in the 10 s after Home (LG Home: 20.4%) | 2.11 s and 2.40 s from the Home press to Foyer in front |
 
 How to read it:
 
@@ -66,7 +67,8 @@ Home key inside Foyer, Ambient Mode and the helper's observer; its rows say so.
 | Resource release | After each of the above, list processes | No `foyer` process unless Foyer is in front | **Passes where measured:** no `foyer` process after another app launched. |
 | Frame rate | In-app counter over 60 s of focus moves on each theme | 60 fps; no frame over 33 ms | **Mixed.** Arena tiles: 0 frames over 33 ms (worst 32.7). Mirage dock: 0 (worst 26.7). Diwan list: 0 (worst 29.5). Premiere: 0–3 frames over 33 ms per 3–7 s segment, worst 143 ms on the first visit to a row; 0 when keys are held. Runs were 3–20 s, not 60 s. |
 | Memory per theme | Resident memory after focus moves, from the in-app counter | ≤ 60 MB peak | Diwan (fresh launch) 35.8 MB, peak 45.7 MB. Premiere 47.5–52 MB, peak 56.0–61.0 MB (crossfade). Arena 54.8 MB. Mirage 54.5 MB. **Peak 62.5 MB** while switching from Premiere to Arena: over the budget by 2.5 MB. |
-| Refused calls | Read the log after a full session | Every refused Luna call is listed with its error; none breaks the screen | One refused: `preloadmanager/getPreloadPolicy` (`not privileged`), from the read-only probe. The screen was unaffected. |
+| Refused calls | Read the log after a full session | Every refused Luna call is listed with its error; none breaks the screen | 0.4.0: `preloadmanager/getPreloadPolicy` (`not privileged`), from the read-only probe; under 0.5.0 the same call answered. 0.5.1, Stage 5: `applicationManager/setDefaultApp` (`Denied method call "setDefaultApp" for category "/"`); nothing changed. The screen was unaffected. |
+| Home key as a system setting (Stage 5) | Each of three settings: original read and kept in a journal, written back unchanged, test value written, read back, restored | Every value reads back as the TV's own afterwards; the restore works from the time limit, from Foyer's start and without the journal | **Passes.** All three restored exactly. Home record on Foyer: Home over another app started Foyer (2 of 2, `launchType "homeKey"`); with LG Home in front, Home did nothing, as with the TV's own record. Details in `home-replacement.md`, Stage 5 |
 
 ## Safety during validation
 

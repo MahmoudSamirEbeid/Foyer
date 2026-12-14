@@ -221,6 +221,118 @@ static void input_close(const char *why)
 static void launch(const char *id, const char *why);
 static void stop(const char *why);
 
+/* Observe mode: what a Home press costs the TV, read from /proc. CPU time of the whole system, of LG Home and of Foyer,
+   and the memory and swap still free, at the press, 10 s later and 20 s later; the second window shows the quiet rate
+   to compare with. Nothing is written anywhere but the log. */
+typedef struct { long long busy, total, home_t, foyer_t; long home_rss, home_swap, foyer_rss, foyer_swap, avail, swapfree; int home_pid, foyer_pid; } snap_t;
+static snap_t snaps[3];
+static int snap_n;
+static guint cost_timer;
+
+static long long proc_ticks(int pid)
+{
+    char p[64], b[1024];
+    snprintf(p, sizeof p, "/proc/%d/stat", pid);
+    FILE *f = pid > 0 ? fopen(p, "r") : NULL;
+    if (!f) return 0;
+    size_t n = fread(b, 1, sizeof b - 1, f);
+    fclose(f);
+    b[n] = 0;
+    const char *s = strrchr(b, ')');
+    unsigned long ut = 0, st = 0;
+    /* after the name: state ppid pgrp session tty tpgid flags minflt cminflt majflt cmajflt utime stime */
+    if (!s || sscanf(s + 2, "%*c %*d %*d %*d %*d %*d %*u %*u %*u %*u %*u %lu %lu", &ut, &st) != 2) return 0;
+    return (long long)ut + st;
+}
+
+static void proc_mem(int pid, long *rss, long *swap)
+{
+    char p[64], line[128];
+    *rss = *swap = 0;
+    snprintf(p, sizeof p, "/proc/%d/status", pid);
+    FILE *f = pid > 0 ? fopen(p, "r") : NULL;
+    while (f && fgets(line, sizeof line, f)) {
+        if (!strncmp(line, "VmRSS:", 6)) *rss = atol(line + 6);
+        else if (!strncmp(line, "VmSwap:", 7)) *swap = atol(line + 7);
+    }
+    if (f) fclose(f);
+}
+
+static void find_pids(int *home, int *foyer)
+{
+    DIR *d = opendir("/proc");
+    struct dirent *e;
+    *home = *foyer = 0;
+    while (d && (e = readdir(d))) {
+        if (e->d_name[0] < '0' || e->d_name[0] > '9') continue;
+        char p[64], c[512];
+        snprintf(p, sizeof p, "/proc/%s/cmdline", e->d_name);
+        int fd = open(p, O_RDONLY | O_CLOEXEC);
+        if (fd < 0) continue;
+        ssize_t n = read(fd, c, sizeof c - 1);
+        close(fd);
+        if (n <= 0) continue;
+        for (ssize_t i = 0; i < n; i++) if (!c[i]) c[i] = ' ';
+        c[n] = 0;
+        if (!*home && strstr(c, "flutter-client") && strstr(c, "-i com.webos.app.home ")) *home = atoi(e->d_name);
+        else if (!*foyer && strstr(c, "/bin/foyer") && strstr(c, app_id) && !strstr(c, "--home-helper")) *foyer = atoi(e->d_name);
+    }
+    if (d) closedir(d);
+}
+
+static void snap(snap_t *s)
+{
+    memset(s, 0, sizeof *s);
+    char line[256];
+    FILE *f = fopen("/proc/stat", "r");
+    if (f && fgets(line, sizeof line, f)) {
+        unsigned long long v[10] = { 0 };
+        int k = sscanf(line, "cpu %llu %llu %llu %llu %llu %llu %llu %llu %llu %llu", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7], &v[8], &v[9]);
+        for (int i = 0; i < k && i < 8; i++) s->total += (long long)v[i];   /* guest time is already in user */
+        s->busy = s->total - (long long)v[3] - (long long)v[4];
+    }
+    if (f) fclose(f);
+    f = fopen("/proc/meminfo", "r");
+    while (f && fgets(line, sizeof line, f)) {
+        if (!strncmp(line, "MemAvailable:", 13)) s->avail = atol(line + 13);
+        else if (!strncmp(line, "SwapFree:", 9)) s->swapfree = atol(line + 9);
+    }
+    if (f) fclose(f);
+    find_pids(&s->home_pid, &s->foyer_pid);
+    s->home_t = proc_ticks(s->home_pid);
+    s->foyer_t = proc_ticks(s->foyer_pid);
+    proc_mem(s->home_pid, &s->home_rss, &s->home_swap);
+    proc_mem(s->foyer_pid, &s->foyer_rss, &s->foyer_swap);
+}
+
+static gboolean cost_tick(void *unused)
+{
+    (void)unused;
+    const snap_t *a = &snaps[snap_n];
+    snap(&snaps[++snap_n]);
+    const snap_t *b = &snaps[snap_n];
+    const long long dt = b->total - a->total;
+    /* a process that started inside the window counts from its start */
+    const long long home = b->home_t - (b->home_pid == a->home_pid ? a->home_t : 0);
+    const long long foyer = b->foyer_t - (b->foyer_pid == a->foyer_pid ? a->foyer_t : 0);
+    say("cost %s: system %.1f%% busy (%lld of %lld ticks, all cores), LG Home %+lld ticks (pid %d, rss %ld kB, swap %ld kB), "
+        "Foyer %+lld ticks (pid %d, rss %ld kB, swap %ld kB), available %ld -> %ld kB, swap free %ld -> %ld kB",
+        snap_n == 1 ? "0-10 s after Home" : "10-20 s after Home (quiet)", dt > 0 ? 100.0 * (b->busy - a->busy) / dt : 0.0,
+        b->busy - a->busy, dt, home, b->home_pid, b->home_rss, b->home_swap, foyer, b->foyer_pid, b->foyer_rss, b->foyer_swap,
+        a->avail, b->avail, a->swapfree, b->swapfree);
+    if (snap_n < 2) return 1;
+    cost_timer = 0;
+    return 0;
+}
+
+static void measure_home(void)
+{
+    if (cost_timer) return;                 /* one measurement at a time; a second press inside it is in the numbers */
+    snap_n = 0;
+    snap(&snaps[0]);
+    cost_timer = g.timeout_add(10000, cost_tick, NULL);
+}
+
 static gboolean on_input(int fd, int cond, void *unused)
 {
     (void)unused;
@@ -242,7 +354,10 @@ static gboolean on_input(int fd, int cond, void *unused)
             continue;
         }
         if (!relay) {
-            if (e->type == EV_KEY && e->code == FH_KEY_HOME) say("observe: Home %s (front: %s)", e->value == 1 ? "pressed" : e->value == 0 ? "released" : "repeat", fg_app[0] ? fg_app : "?");
+            if (e->type == EV_KEY && e->code == FH_KEY_HOME) {
+                say("observe: Home %s (front: %s)", e->value == 1 ? "pressed" : e->value == 0 ? "released" : "repeat", fg_app[0] ? fg_app : "?");
+                if (e->value == 1) measure_home();
+            }
             continue;
         }
         fh_event fe = { e->type, e->code, e->value, now_ms() };

@@ -19,6 +19,9 @@ public:
     Q_INVOKABLE bool observe(int seconds);
     // Asks a running helper to stop (SIGTERM; it releases everything and exits)
     Q_INVOKABLE void stop();
+    // Development packages only: one key press (Home is 773) on the Magic Remote's input device after delayMs, from a
+    // detached process, so a test can press Home while another app is in front and Foyer has been closed
+    Q_INVOKABLE bool pressLater(int code, int delayMs);
 
 private:
     int runningPid() const;

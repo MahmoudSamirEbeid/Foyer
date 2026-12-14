@@ -1,9 +1,10 @@
 {
   "id": "io.github.mahmoudsamirebeid.foyernative",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "vendor": "Foyer contributors",
   "type": "native",
   "main": "bin/foyer",
+  "appCategory": ["home"],
   "title": "Foyer (native)",
   "icon": "icon.png",
   "largeIcon": "largeIcon.png",

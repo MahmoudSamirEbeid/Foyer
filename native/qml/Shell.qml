@@ -175,7 +175,8 @@ FocusScope {
         target: foyer.host; ignoreUnknownSignals: true
         onLaunchParamsChanged: {
             var p = foyer.host.launchParams;
-            if (p.from === "home-button") { shell.leaveAmbient("home"); shell.toTop(); }   // the Home-button helper
+            // the Home-button helper, or the TV itself once Foyer is the Home key's app (Stage 5: launchType "homeKey")
+            if (p.from === "home-button" || p.launchType === "homeKey") { shell.leaveAmbient("home"); shell.toTop(); }
             if (p.theme) shell.useTheme(String(p.theme));
             if (foyer.host.dev && p.dev) shell.devRun(String(p.dev), String(p.tag || ""));
         }
@@ -220,6 +221,16 @@ FocusScope {
             // the Home-button helper's read-only observer (HomeHelper.cpp), for a number of seconds; "helperstop" ends it
             else if (c === "helper") foyer.host.note("helper observe " + foyer.homeHelper.observe(+a || 600) + " " + foyer.homeHelper.running());
             else if (c === "helperstop") foyer.homeHelper.stop();
+            // one key press from a detached process after a delay, "presslater:home:8000" (outlives Foyer)
+            else if (c === "presslater") { var pl = a.split(":"); foyer.host.note("presslater " + foyer.homeHelper.pressLater(({ home: 773, back: 412 })[pl[0]] || +pl[0] || 0, +pl[1] || 5000)); }
+            // Stage 5 (LauncherTest.cpp): s5read:TEST, s5begin:TEST, s5noop, s5apply:SECONDS, s5restore, s5forget, s5journal
+            else if (c === "s5read") foyer.launcherTest.read(a);
+            else if (c === "s5begin") { foyer.launcherTest.begin(a); gap = 1500; }
+            else if (c === "s5noop") { foyer.launcherTest.noop(); gap = 2500; }
+            else if (c === "s5apply") { foyer.launcherTest.apply(+a || 20); gap = 2500; }
+            else if (c === "s5restore") { foyer.launcherTest.restore(); gap = 3000; }
+            else if (c === "s5forget") foyer.launcherTest.forgetJournalFile();
+            else if (c === "s5journal") foyer.host.note("stage5 journal: " + (foyer.launcherTest.journal() || "empty"));
             else if (c === "idle") foyer.host.note("idle " + Math.round(foyer.screenSaver.idleMs()) + " ms, screensaver " + foyer.screenSaver.state + ", requests " + foyer.screenSaver.requests + ", ambient " + shell.ambient);
             else if (c === "theme") { shell.useTheme(a); gap = 2500; }
             devNext.interval = keys[c] !== undefined ? devNext.keyGap : gap;

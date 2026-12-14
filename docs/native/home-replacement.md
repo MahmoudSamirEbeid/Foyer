@@ -9,6 +9,9 @@ Status, 14 Dec 2026:
 - **Stage 3** (the Home-button helper): written. Only its read-only observer has run on the TV. The relay mode, which
   is what makes Home open Foyer from other apps, has **never run** and needs the owner's separate approval.
 - **Stage 4** (Foyer at power-on): not started; needs separate approval.
+- **Stage 5** (system settings, one reversible test each): done on 14 Dec 2026 and **all restored**. One route works
+  without any helper: Foyer can be the app the TV opens for the Home key, through the settings record
+  `general.defaultApps.home`. Keeping it on needs the owner's separate approval. Results and implications below.
 
 Each stage that changes TV state runs only after its own safety review and the owner's separate approval. That
 includes stages that are easy to undo.
@@ -26,14 +29,15 @@ carries one of these labels:
 | Goal | Rootless? | How | Evidence |
 |---|---|---|---|
 | Home button stays in Foyer while Foyer is in front | **Yes** | Window property `_WEBOS_ACCESS_POLICY_KEYS_HOME` on Foyer's own window | Measured (Stage 1 results below) |
-| Home button opens Foyer from any app | Yes, with a helper | A small detached helper reads the Magic Remote, holds back only the Home key and launches Foyer. All other keys pass through unchanged. | Source: the MIT-licensed Home Helper and Clean Your TV no-root mode, reported working on webOS 25 sets |
-| Return to Foyer, not LG Home, when an app exits | Mostly | The helper watches the foreground app and launches Foyer within about 1 s, before the TV's own relaunch of LG Home | Source (26 of 26 exits on one set); not measured here |
+| Home button opens Foyer from any app | **Yes, with no helper** | Foyer is the Home key's app in the settings record `general.defaultApps.home`, and declares `appCategory: ["home"]`. The TV itself starts Foyer. | Measured in Stage 5 (2 of 2 presses from another app); not kept on: needs approval |
+| Home button opens Foyer while LG Home is in front | **No** | LG Home keeps the Home key while it is in front, with or without the record | Measured in Stage 5 |
+| Return to Foyer, not LG Home, when an app exits | Only with a watcher | The TV shows its idle app, LG Home (system profile, read-only). A watcher that only follows the app in front, without taking the remote, can open Foyer when LG Home comes forward. | Measured: LG Home 1.0 s after the screen emptied, record on Foyer. The watcher is not built as a separate mode |
 | Foyer at power-on | Partly | The owner sets Power On Screen to the last input in LG's settings, and Foyer registers itself as an input | Source; registration works on this firmware per one report |
 | Ambient Mode instead of LG's screensaver | Only while Foyer is in front | Foyer answers the TV's screensaver request with "not now" and shows its own Ambient Mode | Measured (Stage 2 results below); LG's saver over other apps cannot be replaced without root |
 | LG Home never shown | Close to it | The routes above together; LG Home still runs in the background | Inferred |
 | LG Home removed from memory | **No** | The TV keeps it alive by design: a keep-alive list, a re-preload within about 10 s, and an idle relaunch | Source; measured on this TV (14 Dec 2026): 24–32 MB resident plus 15–18 MB swapped out, about 1.2% of a core, whichever app is in front |
 | LG Home deleted from storage | **No** | It sits on the read-only, signed system image. Deleting it needs root and firmware modification, which this project does not do. | Source |
-| Home button rerouted by system setting | Unknown, probably refused | `setDefaultApp` for the `home` category, one test call | Source says Developer Mode apps lack the permission; our compiled app already has some calls that source lists as restricted, so one call settles it |
+| Home button rerouted by system setting | **Yes** | `setDefaultApp` is refused, but the same record can be written through `settingsservice/setSystemSettings` | Measured in Stage 5 |
 
 LG Home cannot be unloaded or deleted rootlessly, so the target is that it is **never seen and never in front**. While
 it sits mostly in swap it costs little RAM.
@@ -69,7 +73,7 @@ All of these are **Measured**. Nothing was written, grabbed or injected.
 | `applicationManager/getAppInfo`, `getForegroundAppInfo`, `lifeEvent` subscription | Answered. Foyer sees every app coming forward and leaving, so a helper could time the gap before LG Home. |
 | `config/getConfigs`, `systemprofile/getProfiles`, `eim/getCurrentInput`, `eim/getLastInput` | Answered. |
 | `tvpower/power/getPowerOnReason`, `memorymanager/getCurrentMemState` | Answered (read-only). |
-| `preloadmanager/getPreloadPolicy` | **Refused**: `not privileged`. LG Home's preload policy cannot be read, and so cannot be changed, without root. |
+| `preloadmanager/getPreloadPolicy` | **Refused** under 0.4.0: `not privileged`. Under 0.5.0 on 14 Dec it answered with every preload policy, LG Home's included; why it changed is not known. Writing it was not tried. |
 | Remote's input devices (`/dev/input/event*`) | Present, and readable and writable by the app's user. `/dev/uinput` is writable. So the Stage 3 helper is technically possible without root. It is also a security fact: any Developer Mode app on this TV can read the remote. Foyer opens none of these devices. |
 | Other apps' icon files (`/media/cryptofs/apps/...`, some of `/usr/palm/applications/...`) | **Not readable** (the app sandbox). Foyer shows the content pack's icon where it has one, and otherwise a lettered tile in the app's own colour. It does not work around this. |
 
@@ -141,9 +145,11 @@ Two lifecycle facts found while measuring change the plan:
   screen at that moment.
 - Not yet checked: what the TV does when Foyer keeps saying "not now" for hours, and the 2-hour limit.
 
-### Stage 3. The Home-button helper (the main step)
+### Stage 3. The Home-button helper
 
-This is the stage that makes Home open Foyer from Netflix, YouTube, HDMI inputs, the PS5 and every other app.
+This stage was planned to make Home open Foyer from Netflix, YouTube, HDMI inputs, the PS5 and every other app.
+**Stage 5 found a route that needs no helper for the Home key** (below), so the relay's capture of the remote is no
+longer needed for that. What is left for a helper is the case where an app exits and the TV shows LG Home.
 
 - **Parts:**
   - `native/helper/foyer-home.c` and `native/helper/filter.c`: plain C, no Qt, no window, no network.
@@ -269,15 +275,132 @@ no app.
   input. Foyer's uninstall steps remove the entry with `eim/deleteDevice` first.
 - **Undo:** `eim/deleteDevice` for Foyer, and Power On Screen back to "Home".
 
-### Stage 5. Tests expected to be refused (one call each)
+### Stage 5. System settings: three reversible tests
 
-- `setDefaultApp` for the `home` category.
-- `lastAppHandlerPolicy` set to `lastInputApp`.
-- The compositor's `disableHome` setting, written as volatile (session-only).
+The owner approved three tests, each tried once, read back and restored at once, with Stage 3 put after them:
 
-If one is allowed, the Home key could go to Foyer with no helper at all. Each has a failure mode that must be planned
-for first: **if Foyer is removed while the setting points to it, the Home key does nothing.** So each test is undone
-in the same session. The non-volatile form of `disableHome` is never used, because it survives reboots.
+1. Foyer as the app the Home key opens (`setDefaultApp` for the `home` category).
+2. `lastAppHandlerPolicy` set to `lastInputApp`.
+3. The compositor's `disableHome` setting, written as volatile (session-only).
+
+All three were done on 14 Dec 2026 with native 0.5.1. All are **Measured**. Every value was read back afterwards as
+the TV's own: the Home record `{"MembershipApp":"com.webos.app.overlaymembership"}` with no `home` entry,
+`lastAppHandlerPolicy` `"idleApp"`, and `disableHome` `false`.
+
+#### How each test was made safe
+
+The code is `native/src/system/LauncherTest.cpp` (dev steps `s5read`, `s5begin`, `s5noop`, `s5apply`, `s5restore`).
+
+- **Original first.** The original value is read and written to a journal (`stage5.json` in Foyer's data folder)
+  before anything is written.
+- **The way back is proven before the change.** The original value is written back unchanged (a no-op) and read
+  back. The test value is written only if that no-op is accepted and reads back as the original.
+- **Three restore paths:**
+  - a time limit (at most 300 s) while Foyer runs;
+  - every start of Foyer, from the journal (this covers a crash, or the TV closing Foyer);
+  - a launch with `{"restore5": true}`, which also works with no journal. With no journal, it clears a Home record
+    that names Foyer and leaves the rest of the record as it is.
+
+  Each restore reads the value back and tries again (8 attempts, 4 different routes for the Home record) until it
+  matches.
+- **Checked on the TV before any test value was written:**
+  - a journal, then Foyer closed and opened: restored from the journal at start;
+  - the time limit: restored on time, also after Foyer had been closed and started again by the Home key;
+  - `restore5` with the journal file deleted: cleared the record.
+
+  The developer shell cannot be a fallback. `luna-send-pub` there prints nothing (exit 0) for every call, and the
+  shell's user may not touch Foyer's files.
+- `disableHome` was only ever written with `"volatile": true`, so a restart of the TV clears it in any case.
+- The behaviour checks pressed Home from a separate short-lived process (`HomeHelper::pressLater`, development
+  packages only). Foyer's own read-only observer recorded what the TV did. The app put in front was Foyer's own web
+  version; nothing of the owner's was opened, and HDMI 1 was never touched.
+
+#### Results
+
+| Test | Call | TV's answer | Time changed | Behaviour |
+|---|---|---|---|---|
+| 1a | `applicationManager/setDefaultApp {"category":"home","appId":<Foyer>}` | **Refused**: `errorCode -1`, `Denied method call "setDefaultApp" for category "/"`. Nothing changed. | 0 | n/a |
+| 1b | `settingsservice/setSystemSettings {"category":"general","settings":{"defaultApps":{...,"home":<Foyer>}}}`: the same record, written the way Home Chooser does on webOS 10 | **Accepted**, read back. The original record written back restores it exactly (the service replaces the key's whole value). | 5.7 s, 62 s, 150 s, 139 s, 12 s, 9 s (six runs) | Without `appCategory: ["home"]` in Foyer's app info: **Home did nothing at all** (13:11:49). With it: **Home opened Foyer** (below) |
+| 2 | `setSystemSettings {"category":"general","settings":{"lastAppHandlerPolicy":"lastInputApp"}}` | **Accepted**, read back, restored exactly | 3.8 s | Not tested. This TV's last input is HDMI 1 (the PS5), so an app exit would have switched to it |
+| 3 | `config/setConfigs {"configs":{"com.webos.surfacemanager.disableHome":true},"volatile":true}` | **Accepted**, read back, restored exactly | 4.7 s, then 43.7 s | Home over another app did nothing for 15 s. The observer still saw the press |
+
+The research expected all three to be refused. Only `setDefaultApp` was. The settings service checks keys one by
+one, and lets Foyer write both `defaultApps` and `lastAppHandlerPolicy`.
+
+#### What Foyer as the Home key's app does (test 1b, measured)
+
+Controls were run with the TV's own record: the same steps, same press, same app in front.
+
+| Situation | TV's own record | Record on Foyer |
+|---|---|---|
+| Home over another app | LG Home in front in 0.31 s and 0.42 s | **Foyer started by the TV**: launch request `{"launchType":"homeKey","activateType":"home"}`. In front in 2.40 s and 2.11 s; first frame 2.49 s and 2.25 s. The other app was closed. |
+| Home while LG Home is in front | Nothing happens | Nothing happens (Foyer was open behind LG Home and was not called) |
+| Home while Foyer is in front | Foyer handles it (Stage 1) | Same |
+| Three Home presses in Foyer | LG Home | LG Home: the escape still works |
+| The app in front exits | LG Home | **LG Home**, 1.0 s after the screen emptied: the TV's idle app comes from the system profile, which cannot be changed without root |
+| LG Home in memory | Preloaded | Preloaded: the same process from 13:16 to 13:32, 28–38 MB resident and 14–19 MB swapped |
+
+CPU in the 10 s after a Home press. These are 4-core totals of about 3,850 ticks per window, read by the observer
+from `/proc`.
+
+| After the press | System busy | LG Home | Foyer |
+|---|---|---|---|
+| LG Home comes forward (TV's own record) | 20.4% | 133 ticks (1.33 CPU-s) | 0 |
+| Foyer started by the Home key (record on Foyer) | 32.7% | 15 ticks | 307 ticks (3.07 CPU-s, including its start) |
+| The following 10 s, same two cases | 10.3% and 19.9% | 10 and 11 ticks | 0 and 176 ticks |
+
+Foyer's 176 ticks are the rest of its start-up (pictures, app list). Settled, Foyer used **0 ticks in 20 s**, at
+45 MB resident and no swap.
+
+#### The questions this stage had to answer
+
+- **Can Foyer become the actual default system launcher?** Partly. It can be the Home key's app, the record the TV
+  reads when Home is pressed. It cannot be:
+  - the idle app shown when an app exits (system profile `idleApp`, read-only);
+  - the app started at boot (`bootd`; not tested);
+  - preloaded in LG Home's place (the preload list is system configuration).
+- **Can the system launch Foyer directly when Home is pressed?** Yes, from another app, with no helper (2 of 2).
+  Not while LG Home is in front: LG Home keeps the key, as it does with the TV's own record.
+  - Not tested: Netflix, YouTube, Live TV and the HDMI inputs (never HDMI 1).
+  - **Inferred:** they behave like the tested app unless an app keeps the Home key for itself.
+- **Can Foyer be launched on demand rather than stay resident?** Yes, and that is what happens.
+  - The TV closes Foyer whenever another app opens (`memoryReclaim`, 7 of 7 times on 14 Dec), and the Home key
+    starts it cold. So Foyer holds nothing while a game or another app is in front.
+  - The cost is time: 2.1–2.4 s to Foyer, against 0.3–0.4 s to the preloaded LG Home. The 1.3 s cold-start budget
+    is now the main thing between this route and an everyday replacement.
+- **Can LG Home be unloaded or kept from preloading?** Not with anything tested. It stayed preloaded and remained the
+  idle app throughout.
+  - `preloadmanager/getPreloadPolicy` now answers with LG Home's policy: `isEnabled: true`, `preloadMode: "criu"`,
+    `requiredMemory: 40`. It was refused under 0.4.0; why it changed is not known.
+  - Changing that policy, or closing LG Home, would be new system changes. They were not part of the approved tests
+    and were not tried.
+- **Can the helper be eliminated?** For the Home key, yes: no process of Foyer's runs, and the remote is never
+  taken. Two cases remain:
+  - After an app exits, LG Home is shown, and pressing Home there stays in LG Home. Only a watcher can send the owner
+    to Foyer then. It would follow the app in front over Luna and would not need the remote (observer cost:
+    2.1–2.6 MB, 5 ms of CPU a minute).
+  - Power-on and the record's survival across a restart are untested. Home Chooser reports the record can be lost at
+    boot, which fails safe to LG Home.
+- **Does the system-level route reduce RAM, CPU and swap?**
+  - Against the Stage 3 relay: yes. It saves the helper (2.1–2.6 MB resident, 0.8 MB swapped, 5 ms of CPU a minute)
+    and the risk of holding the remote.
+  - Against stock LG Home: no. LG Home's 28–38 MB plus 14–19 MB of swap stay. Each Home press costs Foyer a cold start
+    (3.07 CPU-s) instead of LG Home's resume (1.33 CPU-s). Foyer then costs 45 MB while it is open and nothing once
+    another app opens.
+
+#### Risks before the record is kept on (needs the owner's approval)
+
+- **If Foyer is removed while the record names it, the Home key does nothing.** That includes Developer Mode expiring,
+  which removes Developer Mode apps. Measured equivalent: with the record on Foyer and no `appCategory`, Home did
+  nothing.
+  - The TV stays usable meanwhile: exiting an app still shows LG Home.
+  - Reinstalling Foyer and opening it with `{"restore5": true}` clears the record (measured).
+  - An uninstall must clear the record first.
+- `appCategory: ["home"]` is now in Foyer's app info. On its own it changes nothing: with it installed and the TV's own
+  record, Home over an app still opened LG Home (13:23:37).
+- `lastAppHandlerPolicy` and `disableHome` are not needed for this route.
+  - `lastInputApp` would send app exits to HDMI 1 on this TV.
+  - `disableHome` turns Home off everywhere until something opens Foyer.
 
 ### Never
 
@@ -286,7 +409,8 @@ These are out of scope for this project:
 - root;
 - writing to system files, keep-alive lists or boot configuration;
 - disabling system services;
-- any non-volatile configuration write;
+- any non-volatile write to the TV's configuration service (`config/setConfigs`);
+- keeping a launcher-related setting changed without the owner's approval (Stage 5 tests restore at once);
 - deleting settings records;
 - changes to HDMI 1;
 - anything during a PS5 session other than measurements the owner asked for.
