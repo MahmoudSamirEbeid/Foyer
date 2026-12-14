@@ -180,7 +180,8 @@ void HomeSetting::restoreAttempt(int attempt, const QString &why)
 {
     writeRecord(restoreRecord(), [this, attempt, why](bool) {
         readRecord([this, attempt, why](bool ok, const QJsonObject &now) {
-            const bool back = ok && now == restoreRecord() && now.value(QStringLiteral("home")).toString() != m_appId;
+            const bool back = ok && QJsonValue(now) == QJsonValue(restoreRecord())
+                              && now.value(QStringLiteral("home")).toString() != m_appId;
             if (back || attempt >= 6) {
                 Host::log(QStringLiteral("home setting: off (%1) %2 after %3 attempt(s); record now %4")
                           .arg(why, back ? QStringLiteral("verified") : QStringLiteral("NOT VERIFIED, the lease stays"))
