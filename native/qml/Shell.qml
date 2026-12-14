@@ -17,27 +17,51 @@ FocusScope {
 
     Rectangle { anchors.fill: parent; color: shell.tk.color.background }
 
+    // Each theme's Home may set its own scrim ({ side, bottom, top, color }), Ken Burns drift and drift length
+    readonly property var homeScrim: home.item && home.item.scrim ? home.item.scrim : null
     Backdrop {
         id: backdrop
         anchors.fill: parent
         source: home.item ? home.item.backdrop : ""
-        kenBurns: shell.motion && shell.tk.motion.profile === "full"
+        kenBurns: shell.motion && shell.tk.motion.profile === "full" && !(home.item && home.item.kenBurns === false)
+        driftMs: home.item && home.item.driftMs ? home.item.driftMs : 20000
         mirrored: shell.rtl
+        sideRamp: shell.homeScrim ? shell.homeScrim.side : Qt.vector4d(0.86, 0.55, 0.32, 0.62)
+        bottomRamp: shell.homeScrim ? shell.homeScrim.bottom : Qt.vector4d(0.94, 0.50, 0.30, 0.52)
+        topRamp: shell.homeScrim ? shell.homeScrim.top : Qt.vector4d(0.70, 0.35, 0.14, 0.30)
+        scrimColor: shell.homeScrim && shell.homeScrim.color ? shell.homeScrim.color : "#000000"
+        glass: !!(home.item && home.item.usesGlass)   // the blurred copy is decoded only for a Home that draws glass
     }
+    property alias backdropItem: backdrop   // for glass panels
 
+    // One Home per theme; the saved view is kept per theme
+    readonly property var homes: ({ premiere: "PremiereHome", arena: "ArenaHome", mirage: "MirageHome", diwan: "DiwanHome" })
+    readonly property string preset: foyer.theme.preset
+    readonly property string viewKey: preset === "premiere" ? "home" : "home." + preset
     Loader {
         id: home
         anchors.fill: parent
         focus: true
-        source: "themes/PremiereHome.qml"
+        source: "themes/" + (shell.homes[shell.preset] || "PremiereHome") + ".qml"
         onLoaded: {
-            if (foyer.store.view.home) item.restoreView(foyer.store.view.home)
+            if (foyer.store.view[shell.viewKey]) item.restoreView(foyer.store.view[shell.viewKey])
+            item.forceActiveFocus()
             foyer.host.mark("home")   // Home built and its view restored: the end of the cold-start measurement
         }
     }
+    // Choosing a theme: the stored setting, read at start-up (main.cpp); {"theme": "arena"} as a launch parameter
+    // changes it. The native app has no settings screen yet.
+    function useTheme(id) {
+        if (!shell.homes[id] || id === shell.preset) return;
+        saveView();
+        foyer.store.set("theme", id);
+        foyer.theme.select(id);
+    }
 
     // Positions are anchors, not x, so that the whole screen mirrors in Arabic
-    TopBar { anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 96; anchors.rightMargin: 96; y: 44; height: 92; opacity: home.item && home.item.deep ? 0 : 1
+    TopBar { anchors.left: parent.left; anchors.right: parent.right; anchors.leftMargin: 96; anchors.rightMargin: 96; y: 44; height: 92
+        visible: !(home.item && home.item.ownClock)   // Mirage and Diwan set their own clock
+        opacity: home.item && home.item.deep ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: 350; easing.type: Easing.Bezier; easing.bezierCurve: [0.2, 0, 0, 1, 1, 1] } } }
 
     property alias homeItem: home.item
@@ -61,7 +85,7 @@ FocusScope {
 
     // The view (which row and item had focus) is saved when Foyer goes to the background or closes, not on every
     // key press: the TV's storage is flash.
-    function saveView() { if (home.item) foyer.store.setView("home", home.item.view()) }
+    function saveView() { if (home.item) foyer.store.setView(viewKey, home.item.view()) }
     Connections { target: foyer.lifecycle; onClosing: shell.saveView() }
     Connections { target: Qt.application; onStateChanged: {
         if (foyer.host.dev) foyer.host.note("app state " + Qt.application.state);
@@ -73,7 +97,16 @@ FocusScope {
     property var devSteps: []
     Connections {
         target: foyer.host; ignoreUnknownSignals: true
-        onLaunchParamsChanged: if (foyer.host.dev && foyer.host.launchParams.dev) shell.devRun(String(foyer.host.launchParams.dev), String(foyer.host.launchParams.tag || ""))
+        onLaunchParamsChanged: {
+            var p = foyer.host.launchParams;
+            if (p.theme) shell.useTheme(String(p.theme));
+            if (foyer.host.dev && p.dev) shell.devRun(String(p.dev), String(p.tag || ""));
+        }
+    }
+    Component.onCompleted: {   // the parameters of the launch that started the app (a relaunch arrives as a change)
+        var p = foyer.host.launchParams;
+        if (p.theme) useTheme(String(p.theme));
+        if (foyer.host.dev && p.dev) devRun(String(p.dev), String(p.tag || ""));
     }
     property string devTag: ""
     property var devKeys: []
@@ -104,6 +137,7 @@ FocusScope {
                 foyer.probe.run(files, +a || 0);
             }
             else if (c === "gap") { gap = 0; devNext.keyGap = +a || 350; }
+            else if (c === "theme") { shell.useTheme(a); gap = 2500; }
             devNext.interval = keys[c] !== undefined ? devNext.keyGap : gap;
             devNext.restart();
         }

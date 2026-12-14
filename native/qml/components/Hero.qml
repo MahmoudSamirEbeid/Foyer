@@ -8,6 +8,8 @@ FocusScope {
     property var item: null            // { kind, title, x (title), app (launch point), icon }
     property var actions: []           // [{ label, icon, primary, run }]
     property alias currentAction: acts.currentIndex
+    property int overviewLines: 3
+    property int logoMax: 190        // the tallest a logo may be; wide logos are at most 116
     signal hoveredAction()
 
     readonly property var tk: foyer.theme.tokens
@@ -25,6 +27,7 @@ FocusScope {
         var bits = [];
         if (x.year) bits.push(d(x.year));
         (x.genres || []).slice(0, 2).forEach(function (g) { bits.push(foyer.i18n.genres[g] || g) });
+        if (x.dev) bits.push(x.dev);   // games: the studio
         if (x.kind === "tv" && x.seasons) bits.push(d(x.seasons) + " " + (x.seasons === 1 ? t.season : t.seasons));
         else if (x.runtime) bits.push(ar ? d(Math.floor(x.runtime / 60)) + " س " + d(x.runtime % 60) + " د" : Math.floor(x.runtime / 60) + " h " + x.runtime % 60 + " min");
         return bits;
@@ -42,34 +45,56 @@ FocusScope {
             anchors.left: parent.left
             spacing: 14
             height: 34 * hero.tk.type.scale + 20
+            visible: kick.text !== ""
             RoundedImage { width: 46; height: 46; radius: 12; visible: !!(hero.item && hero.item.icon); source: hero.item && hero.item.icon ? hero.item.icon : "" }
             Text {
+                id: kick
                 anchors.verticalCenter: parent.verticalCenter
-                text: !hero.item ? "" : hero.item.kind === "still" ? hero.t.featured : hero.item.kicker || hero.t.spotOn + " " + hero.item.title
+                // an item can set its own kicker, "" for none (games)
+                text: !hero.item ? "" : hero.item.kind === "still" ? hero.t.featured : hero.item.kicker !== undefined ? hero.item.kicker : hero.t.spotOn + " " + hero.item.title
                 color: hero.item && hero.item.kind === "still" ? hero.tk.color.accent : hero.tk.color.ink
                 font.family: hero.item && hero.item.kind === "still" ? hero.displayFace : hero.tk.type.body
                 font.italic: hero.item && hero.item.kind === "still" && hero.italic
                 font.pixelSize: (hero.item && hero.item.kind === "still" ? 34 : 24) * hero.tk.type.scale
             }
         }
-        Item { width: 1; height: 20 }
+        Item { width: 1; height: 20; visible: kick.text !== "" }
 
-        // the title's logo, or its name set large
-        Image {
-            id: logo
+        // the title's logo, or its name set large. A dark logo (the pack marks it) is drawn white, as the web build's
+        // .logo.ink does.
+        Item {
+            id: logoBox
             anchors.left: parent.left
-            visible: hero.logoSrc !== "" && status === Image.Ready
-            source: hero.logoSrc
-            asynchronous: true
-            fillMode: Image.PreserveAspectFit
-            horizontalAlignment: hero.ar ? Image.AlignRight : Image.AlignLeft
-            verticalAlignment: Image.AlignBottom
-            readonly property bool wide: implicitHeight > 0 && implicitWidth / implicitHeight > 3.2
-            width: 640; height: wide ? 116 : 190
-            sourceSize: Qt.size(640, 190)
+            visible: hero.logoSrc !== "" && logo.status === Image.Ready
+            width: 640; height: logo.wide ? Math.min(116, hero.logoMax) : hero.logoMax
+            Image {
+                id: logo
+                anchors.fill: parent
+                visible: !ink
+                source: hero.logoSrc
+                asynchronous: true
+                fillMode: Image.PreserveAspectFit
+                horizontalAlignment: hero.ar ? Image.AlignRight : Image.AlignLeft
+                verticalAlignment: Image.AlignBottom
+                readonly property bool wide: implicitHeight > 0 && implicitWidth / implicitHeight > 3.2
+                readonly property bool ink: !!(hero.x_ && hero.x_.logoDark && !(hero.ar && hero.x_.logoAr))
+                sourceSize: Qt.size(640, 190)
+            }
+            ShaderEffect {
+                visible: logo.ink
+                // the picture's painted box inside the logo's box (aligned to the start and the bottom)
+                width: logo.paintedWidth; height: logo.paintedHeight
+                x: hero.ar ? logoBox.width - width : 0; y: logoBox.height - height
+                property variant source: logo
+                fragmentShader: "
+                    varying highp vec2 qt_TexCoord0;
+                    uniform sampler2D source;
+                    uniform lowp float qt_Opacity;
+                    void main() { gl_FragColor = vec4(1.0) * (texture2D(source, qt_TexCoord0).a * qt_Opacity); }"
+            }
         }
         Text {
-            visible: !logo.visible
+            visible: !logoBox.visible
             anchors.left: parent.left
             width: Math.min(implicitWidth, 900)
             text: hero.x_ ? hero.titleOf(hero.x_) : hero.item ? hero.item.title : ""
@@ -131,7 +156,7 @@ FocusScope {
             lineHeightMode: Text.FixedHeight   // CSS line-height: 1.45 of the font size
             lineHeight: Math.round(28 * hero.tk.type.scale * 1.45)
             wrapMode: Text.Wrap
-            maximumLineCount: 3
+            maximumLineCount: hero.overviewLines
             elide: Text.ElideRight
             horizontalAlignment: Text.AlignLeft
         }

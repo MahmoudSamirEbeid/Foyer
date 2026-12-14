@@ -35,6 +35,7 @@ QtObject {
         property string id: root.preset
         property var tokens: Mock.themes[root.preset].tokens
         property var current: Mock.themes[root.preset]
+        function select(p) { console.log("theme " + p) }
         signal changed()
     }
     property QtObject i18n: QtObject {

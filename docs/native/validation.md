@@ -20,34 +20,49 @@ other.
 
 ## Comparison of set-ups
 
-Each set-up is measured in the same state: TV on for 5 minutes, network up, no other app in front, and three runs of
-`tv-mem.mjs` 60 s apart. The table reports the median.
+Each set-up was measured three times with `tv-mem.mjs` (10 s windows, about 40, 85 and 130 s after a cold launch of
+the set-up's launcher, before LG's 3-minute screensaver), on 14 Dec 2026. The order kept an app in front throughout.
+The table gives the median of the three runs.
 
-| Set-up | Free memory (MemAvailable) | Swap used | Launcher resident memory | Launcher CPU at rest | Cold start to Home |
-|---|---|---|---|---|---|
-| LG Home only | not measured | not measured | not measured | not measured | not measured |
-| Foyer web 0.3.0 | not measured | not measured | not measured | not measured | not measured |
-| Native proof of concept | measured earlier: see `docs/native/architecture.md` | | 40.7 MB | 0.0% | 1.08 s |
-| Native, full feature set | not measured | not measured | not measured | not measured | not measured |
-| Native with the Home helper (if approved) | not measured | not measured | not measured | not measured | not measured |
+| Set-up | Free memory (MemAvailable) | Swap used | Launcher resident memory | Launcher CPU at rest | System CPU busy | Cold start to Home |
+|---|---|---|---|---|---|---|
+| LG Home only | 160.0 MB | 416.7 MB | LG Home 32.3 MB (+15.4 MB swapped) | 1.2% | 14.4% | not measured |
+| Foyer web 0.3.0 | 133.5 MB | 402.5 MB | web engine 92.0 MB in all (54.8 MB with LG Home only, so about +37 MB for Foyer) | 0.3% | 14.6% | not measured |
+| Native proof of concept | measured earlier: see `docs/native/architecture.md` | | 40.7 MB | 0.0% | | 1.08 s |
+| Native 0.4.0, Premiere Home | 141.3 MB | 419.7 MB | 32.7 MB (+2.2 MB swapped) | 0.0% | 16.6% | 1.71 s to the first frame (median of 5) |
+| Native with the Home helper (if approved) | not measured | not measured | not measured | not measured | not measured | not measured |
+
+How to read it:
+
+- LG Home stays resident in every set-up (24–32 MB, about 1.2% of a core): the TV keeps it alive.
+- Against LG Home alone, native Foyer takes about 19 MB of free memory and the web build about 27 MB. That gap is
+  smaller than the resident figures suggest: resident memory does not count GPU memory, and both launchers draw a
+  full-screen picture. Free memory also swings by up to 65 MB between runs (for example while the TV's preloaded
+  Netflix process wakes), which is why the median is reported.
+- System CPU is mostly the TV's own audio and picture services (about 12% of one core). Foyer itself used 0.0%;
+  the higher figure in the native row comes from other processes.
+- Cold start for the web build and LG Home was not measured in this run.
 
 ## Checklist
 
+Results are from native 0.4.0 on 13–14 Dec 2026 unless a row says otherwise.
+
 | Area | Procedure | Passes when | Result |
 |---|---|---|---|
-| Cold launch | Close Foyer, launch it 5 times from the app list | Median ≤ 1.3 s to a finished Home; the view is restored | not measured |
-| Lifecycle | Launch an app from Foyer, press Back, then Home | Foyer returns to the same row and item; the log shows `close` and the state saved before exit | not measured |
-| State restoration | Change theme, language and row; close Foyer; open it | All three are restored | not measured |
-| Standby and wake | Standby with Foyer in front, wake after 1 min, 10 min and 1 h (Quick Start+ on and off) | Foyer or the last input returns; the remote works; no LG Home flash; no stuck process | not measured |
+| Cold launch | Close Foyer, launch it 5 times from the app list | Median ≤ 1.3 s to a finished Home; the view is restored | **Fails the budget.** First frame 1415, 1622, 1705, 1725 and 1820 ms on five cold launches (median 1705 ms; the proof of concept took 1.08 s). The marks show where: Qt's libraries are loaded and linked before `main` (415–711 ms), the theme's QML is built by 1.07–1.39 s, and the first frame follows about 0.4 s later. The backdrop photo appears about 0.8 s after the first frame. View restored: yes. Not yet measured from the app list with a camera. |
+| Lifecycle | Launch an app from Foyer, press Back, then Home | Foyer returns to the same row and item; the log shows `close` and the state saved before exit | **Partly measured.** When another app launches, SAM closes Foyer at once (`memoryReclaim`); the log shows `close`, "state saved, exiting" and exit 0; the next launch restores the row and item. Back and Home from a launched app: not measured. |
+| State restoration | Change theme, language and row; close Foyer; open it | All three are restored | **Partly measured.** Row and focused item: restored. Theme is saved when it changes; its restore after a cold start and the language: not measured. |
+| Standby and wake | Standby with Foyer in front, wake after 1 min, 10 min and 1 h (Quick Start+ on and off) | Foyer or the last input returns; the remote works; no LG Home flash; no stuck process | not measured (needs the owner's remote) |
 | Cold boot | Unplug for 30 s, power on | The TV behaves as today (LG Home or the last input); nothing of Foyer is left running | not measured |
-| Input latency | Video of 20 arrow presses | Response within 2 frames (33 ms) of the press on screen | not measured |
+| Input latency | Video of 20 arrow presses | Response within 2 frames (33 ms) of the press on screen | **In-app only.** Key to the next drawn frame, median: Premiere 14–24 ms, Arena 24.7 ms, Mirage 19.3 ms, Diwan 8.2 ms (6–43 presses each). The camera test: not measured. |
 | Magic Remote | Pointer hover, click and scroll over every row; wheel; Back; long press | Focus follows the pointer; clicks open; nothing is stuck | not measured |
-| Long session | Foyer in front for 2 h, then 200 scripted focus moves | Resident memory grows ≤ 5 MB; no frame over 50 ms | not measured |
+| Long session | Foyer in front for 2 h, then 200 scripted focus moves | Resident memory grows ≤ 5 MB; no frame over 50 ms | **Partly measured.** 7 rounds of scripted moves over 2.8 min: resident 42.8–48.4 MB, peak 58.3 MB, no growth; 1–2 frames over 33 ms per 20 s round, with single spikes up to 186 ms (likely swap-in under system memory pressure). LG's screensaver starts 3 min after the last real remote press, so a 2 h scripted run needs the owner present or Stage 2 (screensaver deferral, needs approval). |
 | HDMI | From Foyer, open HDMI 2 and HDMI 3 (never HDMI 1), return | The input opens; Foyer has no process while the input is in front | not measured |
-| PS5 and Game Mode | The owner plays for 30 min; `tv-mem.mjs` before and after | No Foyer process, no CPU and no network from Foyer during play; Game Mode, HDR and audio unchanged | not measured |
-| Resource release | After each of the above, list processes | No `foyer` process unless Foyer is in front | not measured |
-| Frame rate | In-app counter over 60 s of focus moves on each theme | 60 fps; no frame over 33 ms | not measured |
-| Refused calls | Read the log after a full session | Every refused Luna call is listed with its error; none breaks the screen | not measured |
+| PS5 and Game Mode | The owner plays for 30 min; `tv-mem.mjs` before and after | No Foyer process, no CPU and no network from Foyer during play; Game Mode, HDR and audio unchanged | not measured during play. Foyer is closed by the TV whenever another app launches (measured), so no Foyer process can run during play. |
+| Resource release | After each of the above, list processes | No `foyer` process unless Foyer is in front | **Passes where measured:** no `foyer` process after another app launched. |
+| Frame rate | In-app counter over 60 s of focus moves on each theme | 60 fps; no frame over 33 ms | **Mixed.** Arena tiles: 0 frames over 33 ms (worst 32.7). Mirage dock: 0 (worst 26.7). Diwan list: 0 (worst 29.5). Premiere: 0–3 frames over 33 ms per 3–7 s segment, worst 143 ms on the first visit to a row; 0 when keys are held. Runs were 3–20 s, not 60 s. |
+| Memory per theme | Resident memory after focus moves, from the in-app counter | ≤ 60 MB peak | Diwan (fresh launch) 35.8 MB, peak 45.7 MB. Premiere 47.5–52 MB, peak 56.0–61.0 MB (crossfade). Arena 54.8 MB. Mirage 54.5 MB. **Peak 62.5 MB** while switching from Premiere to Arena: over the budget by 2.5 MB. |
+| Refused calls | Read the log after a full session | Every refused Luna call is listed with its error; none breaks the screen | One refused: `preloadmanager/getPreloadPolicy` (`not privileged`), from the read-only probe. The screen was unaffected. |
 
 ## Safety during validation
 

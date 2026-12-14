@@ -6,6 +6,7 @@ import QtQuick 2.12
 
 ShaderEffect {
     property real mirrored: 0
+    property color tint: "#000000"
     property vector4d sideRamp: Qt.vector4d(0.86, 0.55, 0.32, 0.62)
     property vector4d bottomRamp: Qt.vector4d(0.94, 0.50, 0.30, 0.52)
     property vector4d topRamp: Qt.vector4d(0.70, 0.35, 0.14, 0.30)
@@ -14,6 +15,7 @@ ShaderEffect {
         varying highp vec2 qt_TexCoord0;
         uniform lowp float qt_Opacity;
         uniform highp float mirrored;
+        uniform lowp vec4 tint;
         uniform highp vec4 sideRamp;
         uniform highp vec4 bottomRamp;
         uniform highp vec4 topRamp;
@@ -25,6 +27,6 @@ ShaderEffect {
         void main() {
             highp float x = mix(qt_TexCoord0.x, 1.0 - qt_TexCoord0.x, mirrored);
             highp float a = 1.0 - (1.0 - ramp(x, sideRamp)) * (1.0 - ramp(1.0 - qt_TexCoord0.y, bottomRamp)) * (1.0 - ramp(qt_TexCoord0.y, topRamp));
-            gl_FragColor = vec4(0.0, 0.0, 0.0, a * qt_Opacity);
+            gl_FragColor = vec4(tint.rgb, 1.0) * (a * qt_Opacity);
         }"
 }

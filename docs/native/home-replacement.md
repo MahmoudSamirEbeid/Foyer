@@ -22,7 +22,7 @@ carries one of these labels:
 | Foyer at power-on | Partly | The owner sets Power On Screen to the last input in LG's settings, and Foyer registers itself as an input | Source; registration works on this firmware per one report |
 | Ambient Mode instead of LG's screensaver | Only while Foyer is in front | Foyer defers the screensaver while it is on screen and shows its own Ambient Mode | Source; LG's saver over other apps cannot be replaced without root |
 | LG Home never shown | Close to it | The routes above together; LG Home still runs in the background | Inferred |
-| LG Home removed from memory | **No** | The TV keeps it alive by design: a keep-alive list, a re-preload within about 10 s, and an idle relaunch | Source; measured footprint on this TV: about 11 MB resident plus 34 MB swapped out |
+| LG Home removed from memory | **No** | The TV keeps it alive by design: a keep-alive list, a re-preload within about 10 s, and an idle relaunch | Source; measured on this TV (14 Dec 2026): 24–32 MB resident plus 15–18 MB swapped out, about 1.2% of a core, whichever app is in front |
 | LG Home deleted from storage | **No** | It sits on the read-only, signed system image. Deleting it needs root and firmware modification, which this project does not do. | Source |
 | Home button rerouted by system setting | Unknown, probably refused | `setDefaultApp` for the `home` category, one test call | Source says Developer Mode apps lack the permission; our compiled app already has some calls that source lists as restricted, so one call settles it |
 
@@ -49,6 +49,31 @@ Run from the native app's own process. Every reply is logged. Nothing on the TV 
 
 Benefit: replaces every **Inferred** in the table above with a measurement. Failure mode: a call is refused, which is
 logged and changes nothing.
+
+#### Stage 0 results (measured 13–14 Dec 2026, native 0.4.0, dev step `probe`)
+
+All of these are **Measured**. Nothing was written, grabbed or injected.
+
+| Probe | Result |
+|---|---|
+| `settingsservice/getSystemSettings`, `getSystemSettingDesc` | Answered. `general.homeAutoLaunch` on, `screenSaverAd` on, `option.screenSaverTimer` 3 (minutes). |
+| `applicationManager/getAppInfo`, `getForegroundAppInfo`, `lifeEvent` subscription | Answered. Foyer sees every app coming forward and leaving, so a helper could time the gap before LG Home. |
+| `config/getConfigs`, `systemprofile/getProfiles`, `eim/getCurrentInput`, `eim/getLastInput` | Answered. |
+| `tvpower/power/getPowerOnReason`, `memorymanager/getCurrentMemState` | Answered (read-only). |
+| `preloadmanager/getPreloadPolicy` | **Refused**: `not privileged`. LG Home's preload policy cannot be read, and so cannot be changed, without root. |
+| Remote's input devices (`/dev/input/event*`) | Present, and readable and writable by the app's user. `/dev/uinput` is writable. So the Stage 3 helper is technically possible without root. It is also a security fact: any Developer Mode app on this TV can read the remote. Foyer opens none of these devices. |
+| Other apps' icon files (`/media/cryptofs/apps/...`, some of `/usr/palm/applications/...`) | **Not readable** (the app sandbox). Foyer shows the content pack's icon where it has one, and otherwise a lettered tile in the app's own colour. It does not work around this. |
+
+Two lifecycle facts found while measuring change the plan:
+
+- **SAM ends a backgrounded Foyer at once.** When any other app launches, SAM closes native Foyer with reason
+  `memoryReclaim` within milliseconds. Foyer saves its view and exits 0; the next launch restores it (measured: the
+  focused row and item came back). So Foyer holds no memory, CPU or network while a game, an input or another app is
+  in front. That is the gaming requirement, met by the TV's own policy.
+- **LG's screensaver comes over Foyer** 3 minutes after the last real remote press or cold launch. Synthetic test keys
+  and relaunches of a running Foyer do not restart that timer. Foyer goes Inactive (Qt state 2), gets no close event,
+  stops drawing and is mostly swapped out (measured: 13.5 MB resident, 27.8 MB swapped). Stage 2 below is the only
+  rootless way to show Foyer's Ambient Mode instead, and only while Foyer is in front.
 
 ### Stage 1. Home key while Foyer is in front
 
@@ -151,6 +176,9 @@ made in LG's menus or on the router:
 | Viewing information (ACR) and interest-based ads off | LG's User Agreements menu | Stops content recognition and ad targeting | None known |
 | Ad and analytics hosts blocked on the router | Router or DNS filter | Network quiet | Blocking LG's main service host is reported to break the Content Store; only the ad and analytics hosts are safe |
 
+Measured on this TV: `screenSaverAd` is on, so LG's screensaver may show advertising after 3 minutes without input.
+Turning it off is the owner's choice in LG's menus; Foyer does not write it.
+
 These remove network traffic and clutter. They do not measurably change free RAM (Source; not measured here).
 Stopping LG's background services needs root and risks breaking voice, the Content Store or memory management. This
 project does not do it.
@@ -159,7 +187,8 @@ project does not do it.
 
 While the PS5 or any HDMI source is in front:
 
-- Foyer has no process: the TV closes it, as measured with the proof of concept.
+- Foyer has no process: the TV closes it (`memoryReclaim`) the moment another app launches. Measured with the proof of
+  concept and again with native 0.4.0; not yet measured during a real PS5 session.
 - The helper from Stage 3, if approved, sleeps on the remote's input and uses no CPU.
 - No notifications are shown, including Diwan's prayer times.
 - No network requests are made, and no artwork is fetched.

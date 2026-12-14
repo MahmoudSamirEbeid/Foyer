@@ -149,6 +149,20 @@ A regression against the budget is reported with the measurement. It is never hi
 | N4 Validation | Standby, cold boot, long session, input latency, pointer, PS5 and Game Mode, HDMI | All items in `docs/native/validation.md` measured |
 | N5 Switch | Native takes the main app ID; the web build stays in the repository | Your approval |
 
+Status on 14 Dec 2026 (native 0.4.0):
+
+- **N0**: runs on the TV and restores its view. Against the budget above (details in `docs/native/validation.md`):
+  - cold launch: **missed**, median 1.71 s to the first frame (5 launches) against 1.3 s;
+  - frames: met on Arena, Mirage and Diwan (no frame over 33 ms); **missed** on Premiere (up to 3 frames over 33 ms
+    in a few seconds of moves, worst 143 ms on a row's first visit). Runs were shorter than 60 s;
+  - resident memory: 35.8–54.8 MB on the four Homes; **missed at one peak** (62.5 MB while switching themes);
+  - CPU at rest: 0.0–0.1% of a core; no Foyer process while another app is in front (both measured);
+  - package without a content pack: 3.2 MB.
+- **N2**: all four Homes run on the TV (Premiere, Arena, Mirage, Diwan), in English and Arabic. Not done yet: the
+  rooms (Watch, Play, Today), Mirage's weather glance (no native weather service yet), and the side-by-side screenshot
+  comparison with the web build.
+- **N1, N3, N4, N5**: not started, or partly measured as `validation.md` lists.
+
 Home-button replacement and LG Home resource work run as a separate track (`docs/native/home-replacement.md`). Nothing
 there is activated without its own safety review and your separate approval.
 

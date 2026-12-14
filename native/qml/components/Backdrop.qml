@@ -1,6 +1,6 @@
 // The full-screen picture behind Home: two layers that crossfade, a slow Ken Burns drift that stops after one
-// pass (nothing moves at rest), and the theme's scrim drawn inside each layer's shader. Only one decoded picture is
-// kept: the layer that faded out is emptied.
+// pass (nothing moves at rest), and the theme's scrim. Only one decoded picture is kept: the layer that faded out
+// is emptied. Frosted-glass panels draw `glass`, a small blurred copy of the same picture (GlassPanel.qml).
 import QtQuick 2.12
 
 Item {
@@ -9,6 +9,8 @@ Item {
     property bool kenBurns: true
     property bool mirrored: false
     property int fadeMs: 500
+    property int driftMs: 20000
+    property color scrimColor: "#000000"
     // The theme's scrim: three linear ramps (from the text side, the bottom and the top), each
     // vec4(alpha at the edge, alpha at the middle stop, middle stop, end stop), the same stops as the web theme's CSS
     // gradients (styles/themes/premiere.css).
@@ -20,9 +22,27 @@ Item {
     // shader, dropped frames while focus moved. The desktop preview has no C++ side and draws the scrim pass.
     readonly property bool baked: !!foyer.host.bakesScrim
     function rampText(r) { return [r.x, r.y, r.z, r.w].map(function (v) { return +v.toFixed(3) }).join(",") }
-    readonly property string picture: String(source) === "" ? "" : !baked ? String(source)
-        : "image://backdrop/" + rampText(sideRamp) + "/" + rampText(bottomRamp) + "/" + rampText(topRamp) + "/"
-          + (mirrored ? 1 : 0) + "/" + encodeURIComponent(String(source))
+    function prepared(mode) {
+        return "image://backdrop/" + mode + "/" + rampText(sideRamp) + "/" + rampText(bottomRamp) + "/" + rampText(topRamp) + "/"
+             + String(scrimColor).slice(-6) + "/" + (mirrored ? 1 : 0) + "/" + encodeURIComponent(String(source))
+    }
+    readonly property string picture: String(source) === "" ? "" : !baked ? String(source) : prepared("scrim")
+    // Frosted glass: the blurred copy of the picture on screen (the front layer, not the one still decoding), in two
+    // images so a panel keeps the old picture until the new one is ready. Empty in the desktop preview.
+    property bool glass: false
+    readonly property string glassWant: glass && baked && front.want.indexOf("image://backdrop/scrim/") === 0 ? front.want.replace("image://backdrop/scrim/", "image://backdrop/glass/") : ""
+    property Image glassImage: null
+    readonly property real frontScale: front.scale
+    readonly property bool frontFromLeft: front.transformOrigin === Item.Left
+    onGlassWantChanged: {
+        if (glassWant === "") { glassImage = null; ga.source = ""; gb.source = ""; return; }
+        var next = glassImage === ga ? gb : ga;
+        if (String(next.source) !== glassWant) next.source = glassWant; else if (next.status === Image.Ready) glassImage = next;
+    }
+    Image { id: ga; visible: false; asynchronous: true; cache: false
+            onStatusChanged: if (status === Image.Ready && root.glassWant !== "") { var old = root.glassImage; root.glassImage = ga; if (old && old !== ga) old.source = ""; } }
+    Image { id: gb; visible: false; asynchronous: true; cache: false
+            onStatusChanged: if (status === Image.Ready && root.glassWant !== "") { var old = root.glassImage; root.glassImage = gb; if (old && old !== gb) old.source = ""; } }
 
     property BackdropLayer front: a
     readonly property BackdropLayer back: front === a ? b : a
@@ -49,8 +69,8 @@ Item {
         release.restart();
     }
 
-    BackdropLayer { id: a; fadeMs: root.fadeMs; mirrored: root.mirrored; onReady: root.promote(a) }
-    BackdropLayer { id: b; fadeMs: root.fadeMs; mirrored: root.mirrored; onReady: root.promote(b) }
-    Scrim { anchors.fill: parent; visible: !root.baked; mirrored: root.mirrored ? 1 : 0
+    BackdropLayer { id: a; fadeMs: root.fadeMs; driftMs: root.driftMs; mirrored: root.mirrored; onReady: root.promote(a) }
+    BackdropLayer { id: b; fadeMs: root.fadeMs; driftMs: root.driftMs; mirrored: root.mirrored; onReady: root.promote(b) }
+    Scrim { anchors.fill: parent; visible: !root.baked; mirrored: root.mirrored ? 1 : 0; tint: root.scrimColor
             sideRamp: root.sideRamp; bottomRamp: root.bottomRamp; topRamp: root.topRamp }
 }

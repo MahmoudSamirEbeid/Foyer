@@ -36,7 +36,7 @@ QVariantMap Foyer::bus() const { return LunaBus::instance()->status().toVariantM
 
 // Fonts: only the families the current theme uses are registered (each costs start-up time and memory); the rest
 // when a theme that needs them is chosen. fonts/fonts.json is written by native/tools/fonts.py.
-static void loadFonts(const QString &appDir, const QVariantMap &tokens)
+static void loadFonts(const QString &appDir, const QVariantMap &tokens, const QString &preset)
 {
     static QSet<QString> loaded;
     static QJsonObject families;
@@ -48,8 +48,9 @@ static void loadFonts(const QString &appDir, const QVariantMap &tokens)
         else Host::log(QStringLiteral("fonts: no fonts.json, the TV's fonts are used"));
     }
     const QVariantMap type = tokens.value(QStringLiteral("type")).toMap();
-    const QStringList want = { type.value(QStringLiteral("display")).toString(), type.value(QStringLiteral("body")).toString(),
-                               type.value(QStringLiteral("arabic")).toString(), QStringLiteral("Readex Pro") };
+    QStringList want = { type.value(QStringLiteral("display")).toString(), type.value(QStringLiteral("body")).toString(),
+                         type.value(QStringLiteral("arabic")).toString(), QStringLiteral("Readex Pro") };
+    if (preset == QLatin1String("diwan")) want << QStringLiteral("Aref Ruqaa");   // Diwan's wordmark and greeting
     for (const QString &family : want) {
         if (family.isEmpty() || loaded.contains(family) || !families.contains(family)) continue;
         loaded.insert(family);
@@ -105,8 +106,8 @@ int main(int argc, char **argv)
         theme.applyCustom(store.get(QStringLiteral("custom")).toMap());
     else
         theme.select(store.get(QStringLiteral("theme"), QStringLiteral("premiere")).toString());
-    loadFonts(host.appDir(), theme.tokens());
-    QObject::connect(&theme, &Theme::changed, [&host, &theme] { loadFonts(host.appDir(), theme.tokens()); });
+    loadFonts(host.appDir(), theme.tokens(), theme.preset());
+    QObject::connect(&theme, &Theme::changed, [&host, &theme] { loadFonts(host.appDir(), theme.tokens(), theme.preset()); });
     host.mark(QStringLiteral("fonts"));
     Clock clock(&i18n);
     ContentPack pack(host.appDir() + QStringLiteral("/content"));
