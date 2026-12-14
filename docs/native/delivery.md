@@ -1,6 +1,6 @@
 # Native launcher delivery decisions
 
-14 Dec 2026 · Review of the [V0 evidence](system-replacement-feasibility.md) and the [handover](../handover/11-REMAINING-ROADMAP.md). No new system privileges assumed.
+14 Dec 2026 · Review of the [V0 evidence](system-replacement-feasibility.md) and the [handover](../handover/11-REMAINING-ROADMAP.md). The owner authorised temporary access investigation and preparation. [Recovery readiness](recovery-readiness.md) records the verified backup and outstanding requirements.
 
 ## P0 · Permanent replacement
 

@@ -2,6 +2,8 @@
 
 ## Update after handover · 14 Dec 2026
 
+**Recovery preparation.** The owner authorised temporary administrative access investigation and preparation. Live model, firmware and SDK were confirmed. A private native Foyer backup passed a local restoration rehearsal. Independent TV recovery, temporary access and non-developer installation remain unverified. No protected configuration changed. See [recovery readiness](../native/recovery-readiness.md).
+
 **Latest P0 state.** Native 0.5.1 reinstalled without the helper or trial activation. Both effective launcher roles still belong to LG Home. The Home record is null and preload is on. No lease found. Native Foyer was closed after read-only verification. Five obsolete prototypes were removed with owner approval. The web fallback and current native build remain. See [P0 evidence](../native/home-replacement.md) and [current priorities](../native/delivery.md). No privileged action or additional restart.
 
 **Verified** at T1. Native 0.5.1 was reinstalled with the null restore fix and recovery guards. Stage 5 passed, Home is explicitly null, membership unchanged, preload enabled, trial off and both lease names absent. No restart. See [T1 evidence](../native/system-replacement-feasibility.md#t1-follow-up-14-dec-2026) and [delivery decisions](../native/delivery.md). The original snapshot below predates this update.
